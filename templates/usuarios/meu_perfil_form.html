@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Editar Meu Perfil{% endblock %}
+{% block breadcrumbs %}Perfil / Meu Perfil / Editar{% endblock %}
+{% block hero_title %}Editar Meu Perfil{% endblock %}
+{% block hero_subtitle %}Atualize seus dados pessoais e contatos de forma segura.{% endblock %}
+
+{% block content %}
+    <form method="post" enctype="multipart/form-data" action="{% url 'usuarios:meu-perfil-update' %}">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-xl-8 col-lg-7">
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-2 mb-md-0">
+                            <i class="fas fa-user-edit mr-1"></i>Editar meu perfil
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.email_corporativo.id_for_label }}">{{ form.email_corporativo.label }}</label>
+                                {{ form.email_corporativo }}
+                                {% if form.email_corporativo.errors %}<div class="text-danger small mt-1">{{ form.email_corporativo.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.email_pessoal.id_for_label }}">{{ form.email_pessoal.label }}</label>
+                                {{ form.email_pessoal }}
+                                {% if form.email_pessoal.errors %}<div class="text-danger small mt-1">{{ form.email_pessoal.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}</label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.data_nascimento }}
+                                    <div class="input-group-append" data-target="#{{ form.data_nascimento.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.data_nascimento.errors %}<div class="text-danger small mt-1">{{ form.data_nascimento.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}</label>
+                                {{ form.telefone }}
+                                {% if form.telefone.errors %}<div class="text-danger small mt-1">{{ form.telefone.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.endereco.id_for_label }}">{{ form.endereco.label }}</label>
+                            {{ form.endereco }}
+                            {% if form.endereco.errors %}<div class="text-danger small mt-1">{{ form.endereco.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">
+                            Atualize os dados do seu perfil institucional.
+                        </small>
+                        <div>
+                            <a class="btn btn-sm btn-light border mr-2" href="{% url 'usuarios:meu-perfil' %}">
+                                <i class="fas fa-arrow-left mr-1"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-save mr-1"></i>Salvar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-5">
+                <div class="card card-outline card-identity-summary">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-camera mr-1"></i>Foto de perfil
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="profile-photo-preview-wrap mb-3">
+                            {% if user.perfil.foto_perfil %}
+                                <span id="fotoPerfilPreviewWrapper" class="avatar-hover-preview">
+                                    <img id="fotoPerfilPreview" src="{{ user.perfil.foto_perfil.url }}" alt="Pré-visualização da foto de perfil" class="img-fluid img-circle elevation-2 profile-photo-preview avatar-hover-preview__thumb">
+                                    <span class="avatar-hover-preview__zoom">
+                                        <img id="fotoPerfilPreviewZoom" src="{{ user.perfil.foto_perfil.url }}" alt="Foto ampliada para preview">
+                                    </span>
+                                </span>
+                                <div id="fotoPerfilPreviewPlaceholder" class="text-muted small mt-2 d-none">Selecione uma imagem para visualizar o preview.</div>
+                            {% else %}
+                                <span id="fotoPerfilPreviewWrapper" class="avatar-hover-preview d-none">
+                                    <img id="fotoPerfilPreview" src="" alt="Pré-visualização da foto de perfil" class="img-fluid img-circle elevation-2 profile-photo-preview avatar-hover-preview__thumb">
+                                    <span class="avatar-hover-preview__zoom">
+                                        <img id="fotoPerfilPreviewZoom" src="" alt="Foto ampliada para preview">
+                                    </span>
+                                </span>
+                                <div id="fotoPerfilPreviewPlaceholder" class="text-muted small mt-2">Selecione uma imagem para visualizar o preview.</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label for="{{ form.foto_perfil.id_for_label }}">{{ form.foto_perfil.label }}</label>
+                            <div class="profile-photo-upload-group">
+                                {{ form.foto_perfil }}
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <button type="button" id="fotoPerfilSelectBtn" class="btn btn-outline-secondary">Selecionar foto</button>
+                                    </div>
+                                    <input type="text" id="fotoPerfilNomeArquivo" class="form-control" value="Nenhum arquivo selecionado" readonly>
+                                    <div class="input-group-append">
+                                        <button type="button" id="fotoPerfilUploadBtn" class="btn btn-outline-primary" name="action" value="update_photo">Enviar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <small id="fotoPerfilArquivoAtual" class="form-text text-muted{% if not user.perfil.foto_perfil %} d-none{% endif %}">
+                                Arquivo atual: {% if user.perfil.foto_perfil %}{{ user.perfil.foto_perfil.name }}{% endif %}
+                            </small>
+                            <div id="fotoPerfilFeedback" class="d-none mt-2"></div>
+                            {% if form.foto_perfil.errors %}<div class="text-danger small mt-1">{{ form.foto_perfil.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/telefone-mask.js' %}"></script>
+    <script>
+        if (window.SGPTelefoneMask) {
+            window.SGPTelefoneMask.bind();
+        }
+
+        (function () {
+            const formEl = document.querySelector("form[enctype='multipart/form-data']");
+            const fileInput = document.getElementById("id_foto_perfil");
+            const selectBtn = document.getElementById("fotoPerfilSelectBtn");
+            const uploadBtn = document.getElementById("fotoPerfilUploadBtn");
+            const fileNameInput = document.getElementById("fotoPerfilNomeArquivo");
+            const previewWrapper = document.getElementById("fotoPerfilPreviewWrapper");
+            const previewImage = document.getElementById("fotoPerfilPreview");
+            const previewZoomImage = document.getElementById("fotoPerfilPreviewZoom");
+            const previewPlaceholder = document.getElementById("fotoPerfilPreviewPlaceholder");
+            const feedbackBox = document.getElementById("fotoPerfilFeedback");
+            const arquivoAtual = document.getElementById("fotoPerfilArquivoAtual");
+            const clearCheckbox = formEl.querySelector("input[name='foto_perfil-clear']");
+            if (
+                !formEl
+                || !fileInput
+                || !selectBtn
+                || !uploadBtn
+                || !fileNameInput
+                || !previewWrapper
+                || !previewImage
+                || !previewZoomImage
+                || !previewPlaceholder
+                || !feedbackBox
+                || !arquivoAtual
+            ) return;
+
+            let persistedSrc = previewImage.getAttribute("src") || "";
+            let currentObjectUrl = null;
+            const uploadUrl = formEl.getAttribute("action") || "{% url 'usuarios:meu-perfil-update' %}";
+            const sidebarAvatarWrapper = document.getElementById("sidebarAvatarWrapper");
+            const sidebarAvatarThumb = document.getElementById("sidebarAvatarThumb");
+            const sidebarAvatarZoom = document.getElementById("sidebarAvatarZoom");
+            const sidebarAvatarFallback = document.getElementById("sidebarAvatarFallback");
+
+            const withCacheBuster = function (url) {
+                if (!url) return url;
+                const separator = url.includes("?") ? "&" : "?";
+                return url + separator + "v=" + Date.now();
+            };
+
+            const showFeedback = function (message, level) {
+                feedbackBox.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
+                feedbackBox.classList.add("alert", "py-2", "mb-0", "alert-" + level);
+                feedbackBox.textContent = message;
+            };
+
+            const resetFileName = function () {
+                fileNameInput.value = "Nenhum arquivo selecionado";
+            };
+
+            const showPreview = function (src) {
+                previewImage.setAttribute("src", src);
+                previewZoomImage.setAttribute("src", src);
+                previewWrapper.classList.remove("d-none");
+                previewPlaceholder.classList.add("d-none");
+            };
+
+            const hidePreview = function () {
+                previewWrapper.classList.add("d-none");
+                previewImage.setAttribute("src", "");
+                previewZoomImage.setAttribute("src", "");
+                previewPlaceholder.classList.remove("d-none");
+            };
+
+            selectBtn.addEventListener("click", function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener("change", function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (file) {
+                    if (currentObjectUrl) {
+                        URL.revokeObjectURL(currentObjectUrl);
+                    }
+                    currentObjectUrl = URL.createObjectURL(file);
+                    showPreview(currentObjectUrl);
+                    fileNameInput.value = file.name;
+                    if (clearCheckbox) {
+                        clearCheckbox.checked = false;
+                    }
+                    return;
+                }
+                if (currentObjectUrl) {
+                    URL.revokeObjectURL(currentObjectUrl);
+                    currentObjectUrl = null;
+                }
+                if (persistedSrc) {
+                    showPreview(persistedSrc);
+                } else {
+                    hidePreview();
+                }
+                resetFileName();
+            });
+
+            uploadBtn.addEventListener("click", async function () {
+                const file = fileInput.files && fileInput.files[0];
+                const clearRequested = clearCheckbox && clearCheckbox.checked;
+                if (!file && !clearRequested) {
+                    showFeedback("Selecione uma foto para enviar ou marque Limpar.", "warning");
+                    return;
+                }
+
+                const csrfInput = formEl.querySelector("input[name='csrfmiddlewaretoken']");
+                if (!csrfInput) {
+                    showFeedback("Não foi possível validar o envio da foto.", "danger");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("csrfmiddlewaretoken", csrfInput.value);
+                formData.append("action", "update_photo");
+                if (file) {
+                    formData.append("foto_perfil", file);
+                }
+                if (clearRequested) {
+                    formData.append("foto_perfil-clear", "on");
+                }
+
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = "Enviando...";
+
+                try {
+                    const response = await fetch(uploadUrl, {
+                        method: "POST",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json",
+                        },
+                        credentials: "same-origin",
+                        body: formData,
+                    });
+
+                    const contentType = response.headers.get("content-type") || "";
+                    let data = null;
+                    if (contentType.includes("application/json")) {
+                        data = await response.json();
+                    } else {
+                        await response.text();
+                        const genericMessage = response.status === 403
+                            ? "Sessão expirada ou acesso negado. Atualize a página e tente novamente."
+                            : "Resposta inválida do servidor ao enviar a foto.";
+                        throw new Error(genericMessage + " (HTTP " + response.status + ")");
+                    }
+
+                    if (!response.ok || !data.ok) {
+                        throw new Error(data.message || "Não foi possível atualizar a foto.");
+                    }
+
+                    persistedSrc = data.foto_url || "";
+                    if (persistedSrc) {
+                        const displaySrc = withCacheBuster(persistedSrc);
+                        showPreview(displaySrc);
+                        if (sidebarAvatarWrapper && sidebarAvatarThumb && sidebarAvatarZoom) {
+                            sidebarAvatarThumb.setAttribute("src", displaySrc);
+                            sidebarAvatarZoom.setAttribute("src", displaySrc);
+                            sidebarAvatarWrapper.classList.remove("d-none");
+                            if (sidebarAvatarFallback) {
+                                sidebarAvatarFallback.classList.add("d-none");
+                            }
+                        }
+                    } else {
+                        hidePreview();
+                        if (sidebarAvatarWrapper && sidebarAvatarThumb && sidebarAvatarZoom) {
+                            sidebarAvatarWrapper.classList.add("d-none");
+                            sidebarAvatarThumb.setAttribute("src", "");
+                            sidebarAvatarZoom.setAttribute("src", "");
+                            if (sidebarAvatarFallback) {
+                                sidebarAvatarFallback.classList.remove("d-none");
+                            }
+                        }
+                    }
+                    if (data.filename) {
+                        arquivoAtual.textContent = "Arquivo atual: " + data.filename;
+                        arquivoAtual.classList.remove("d-none");
+                    } else {
+                        arquivoAtual.textContent = "Arquivo atual:";
+                        arquivoAtual.classList.add("d-none");
+                    }
+                    showFeedback(data.message || "Foto de perfil atualizada com sucesso.", "success");
+
+                    fileInput.value = "";
+                    resetFileName();
+                    if (clearCheckbox) {
+                        clearCheckbox.checked = false;
+                    }
+
+                    if (currentObjectUrl) {
+                        URL.revokeObjectURL(currentObjectUrl);
+                        currentObjectUrl = null;
+                    }
+                } catch (error) {
+                    showFeedback(error.message || "Erro ao enviar foto.", "danger");
+                } finally {
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = "Enviar";
+                }
+            });
+        })();
+    </script>
+{% endblock %}

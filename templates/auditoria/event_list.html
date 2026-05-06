@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Auditoria Corporativa | Operação{% endblock %}
+{% block breadcrumbs %}Painel / Auditoria{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_auditoria %}
+            <a href="{% url 'auditoria:dashboard' %}">Painel</a>
+        {% else %}
+            Painel
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Auditoria</li>
+{% endblock %}
+{% block hero_title %}Auditoria Corporativa{% endblock %}
+{% block hero_subtitle %}Rastreabilidade central de ações executadas nas telas e entidades do sistema.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info"><i class="fas fa-clipboard-list"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total de eventos</span>
+                    <span class="info-box-number">{{ total_events }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-primary"><i class="fas fa-calendar-day"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Eventos hoje</span>
+                    <span class="info-box-number">{{ events_today }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning"><i class="fas fa-user-shield"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Acessos negados</span>
+                    <span class="info-box-number">{{ events_denied }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-danger"><i class="fas fa-exclamation-triangle"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Eventos com erro</span>
+                    <span class="info-box-number">{{ events_errors }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-primary card-outline">
+        <div class="card-header border-0 pb-0">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                <h3 class="card-title mb-2 mb-md-0">Eventos de auditoria</h3>
+                <a href="{% url 'auditoria:dashboard' %}" class="btn btn-sm btn-outline-primary mb-2 mb-md-0">
+                    <i class="fas fa-chart-line mr-1"></i>Painel de Auditoria
+                </a>
+            </div>
+
+            <form method="get" class="form-inline list-toolbar auditoria-list-toolbar mb-2">
+                <div class="input-group input-group-sm mr-2 mb-2">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ q }}"
+                        class="form-control"
+                        placeholder="Buscar executor, entidade, request ou caminho..."
+                        aria-label="Buscar evento de auditoria"
+                    >
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-primary" type="submit" aria-label="Buscar eventos de auditoria" title="Buscar">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <select name="modulo" class="form-control form-control-sm js-no-select2 mr-2 mb-2">
+                    <option value="">Todos os módulos</option>
+                    {% for modulo_item in modulos_disponiveis %}
+                        <option value="{{ modulo_item }}" {% if modulo == modulo_item %}selected{% endif %}>{{ modulo_item|upper }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="acao" class="form-control form-control-sm js-no-select2 mr-2 mb-2">
+                    <option value="">Todas as ações</option>
+                    {% for value, label in acoes_disponiveis %}
+                        <option value="{{ value }}" {% if acao == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="status" class="form-control form-control-sm js-no-select2 mr-2 mb-2">
+                    <option value="">Todos os status</option>
+                    {% for value, label in status_disponiveis %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+
+                <input
+                    type="date"
+                    name="data_inicial"
+                    value="{{ data_inicial }}"
+                    class="form-control form-control-sm mr-2 mb-2"
+                    aria-label="Data inicial"
+                >
+                <input
+                    type="date"
+                    name="data_final"
+                    value="{{ data_final }}"
+                    class="form-control form-control-sm mr-2 mb-2"
+                    aria-label="Data final"
+                >
+
+                <button class="btn btn-sm btn-primary mr-2 mb-2" type="submit">
+                        <i class="fas fa-filter mr-1"></i>Aplicar filtros
+                </button>
+                <a class="btn btn-sm btn-light border mb-2" href="{% url 'auditoria:event-list' %}">
+                    <i class="fas fa-eraser mr-1"></i>Limpar filtros
+                </a>
+            </form>
+            <div class="text-muted small mb-2">Resultados filtrados: {{ filtered_events }}</div>
+            {% if not consulta_iniciada %}
+                <div class="alert alert-info py-2 px-3 mb-2">
+                    A listagem inicia vazia por padrão. Para consultar eventos, aplique ao menos um filtro.
+                </div>
+            {% endif %}
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+        </div>
+
+        <div class="card-body table-responsive p-0">
+            <table class="table table-hover js-list-row-modal-table" data-row-modal-title="Detalhes do evento">
+                <thead>
+                <tr>
+                    <th style="width: 56px;">#</th>
+                    <th style="width: 180px;">Data/Hora</th>
+                    <th style="width: 240px;">Executor</th>
+                    <th style="width: 200px;">Módulo/Tela</th>
+                    <th style="width: 180px;">Ação/Status</th>
+                    <th>Entidade</th>
+                    <th style="width: 130px;">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for event in events %}
+                    <tr
+                        class="js-list-row-modal-trigger"
+                        data-detail-url="{% url 'auditoria:event-detail' event.pk %}"
+                        data-row-modal-payload-url="{{ event.row_modal_payload_url }}"
+                        aria-label="Exibir resumo do evento {{ event.pk }}"
+                    >
+                        <td class="text-muted">{{ forloop.counter0|add:page_obj.start_index }}</td>
+                        <td>
+                            <div class="font-weight-600">{{ event.created_at|date:"d/m/Y H:i:s" }}</div>
+                            <small class="text-muted">{{ event.request_id|default:"sem request id" }}</small>
+                        </td>
+                        <td>
+                            <div class="font-weight-600">{{ event.actor_display }}</div>
+                            <small class="text-muted">{{ event.ip_address|default:"IP não informado" }}</small>
+                        </td>
+                        <td>
+                            <div class="font-weight-600">{{ event.modulo|upper }}</div>
+                            <small class="text-muted">{{ event.tela|default:"--" }}</small>
+                        </td>
+                        <td>
+                            <span class="badge badge-info">{{ event.get_acao_display }}</span>
+                            {% if event.status == "success" %}
+                                <span class="badge badge-success">{{ event.get_status_display }}</span>
+                            {% elif event.status == "denied" %}
+                                <span class="badge badge-warning">{{ event.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ event.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="font-weight-600">{{ event.entidade_tipo|default:"--" }}</div>
+                            <small class="text-muted">ID {{ event.entidade_id|default:"--" }}</small>
+                            {% if event.changed_fields %}
+                                <small class="d-block text-muted">{{ event.changed_fields|length }} campo(s) alterado(s)</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a
+                                class="btn btn-xs btn-outline-primary action-icon-btn"
+                                href="{% url 'auditoria:event-detail' event.pk %}"
+                                data-toggle="tooltip"
+                                title="Ver detalhes do evento"
+                                aria-label="Ver detalhes do evento"
+                            >
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            {% if consulta_iniciada %}
+                                Nenhum evento encontrado para os filtros aplicados.
+                            {% else %}
+                                Aplique filtros para carregar registros de auditoria.
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% include "includes/adminlte_pagination.html" %}
+    </div>
+{% endblock %}
+

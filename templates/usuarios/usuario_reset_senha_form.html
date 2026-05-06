@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+
+{% block title %}Resetar Senha | {{ target_user.username }}{% endblock %}
+{% block breadcrumbs %}Cadastro / Usuários / {{ target_user.username }} / Resetar Senha{% endblock %}
+{% block hero_title %}Resetar Senha do Usuário{% endblock %}
+{% block hero_subtitle %}Redefina a senha e force troca obrigatória no próximo acesso do usuário.{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <style>
+        .senha-page-grid {
+            gap: 1.25rem;
+        }
+
+        .senha-card {
+            border: 0;
+            overflow: hidden;
+            box-shadow: 0 0.9rem 2rem rgba(0, 0, 0, 0.08);
+        }
+
+        .senha-card-title {
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            margin-bottom: 0;
+        }
+
+        .senha-card-subtitle {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .senha-body {
+            background: linear-gradient(180deg, #f8fbfc 0%, #ffffff 36%);
+        }
+
+        .password-group-label {
+            font-weight: 600;
+            color: #244251;
+            margin-bottom: 0.35rem;
+        }
+
+        .password-input-wrap .input-group-text {
+            background: #eef4f7;
+            border-color: #d8e1e7;
+            color: #527183;
+            min-width: 42px;
+            justify-content: center;
+        }
+
+        .password-input-wrap .form-control {
+            border-color: #d8e1e7;
+            background: #fff;
+            min-height: 44px;
+        }
+
+        .password-input-wrap .btn {
+            border-color: #d8e1e7;
+            min-width: 44px;
+        }
+
+        .password-strength {
+            margin-top: 0.75rem;
+            background: #fff;
+            border: 1px solid #e4ebf0;
+            border-radius: 0.45rem;
+            padding: 0.65rem 0.75rem;
+        }
+
+        .password-strength-label {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #4b6170;
+            margin-bottom: 0.35rem;
+        }
+
+        .password-strength-bar {
+            height: 0.42rem;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #e9eef2;
+        }
+
+        .password-strength-fill {
+            height: 100%;
+            width: 0;
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        .password-strength-list {
+            margin: 0.65rem 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            row-gap: 0.32rem;
+        }
+
+        .password-strength-list li {
+            font-size: 0.78rem;
+            color: #6f7f89;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-strength-list li i {
+            width: 18px;
+            margin-right: 0.28rem;
+            color: #9aaab5;
+        }
+
+        .password-strength-list li.is-ok {
+            color: #1f7a42;
+        }
+
+        .password-strength-list li.is-ok i {
+            color: #1f7a42;
+        }
+
+        .senha-side-card {
+            border: 0;
+            box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.06);
+        }
+
+        .senha-side-body {
+            padding: 1rem 1.1rem;
+        }
+
+        .senha-side-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            row-gap: 0.55rem;
+        }
+
+        .senha-side-list li {
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.86rem;
+            color: #3f5361;
+        }
+
+        .senha-side-list li i {
+            margin-top: 0.18rem;
+            width: 18px;
+            color: #0d617f;
+        }
+
+        .target-user-data p {
+            margin-bottom: 0.45rem;
+            color: #334a57;
+        }
+
+        body.dark-mode .senha-card {
+            background: #16222b;
+            box-shadow: 0 0.9rem 2rem rgba(0, 0, 0, 0.35);
+        }
+
+        body.dark-mode .senha-body {
+            background: linear-gradient(180deg, #192631 0%, #121b23 50%, #101820 100%);
+        }
+
+        body.dark-mode .password-group-label {
+            color: #d6e5ee;
+        }
+
+        body.dark-mode .password-input-wrap .input-group-text {
+            background: #22313d;
+            border-color: #3a5364;
+            color: #9ec3d7;
+        }
+
+        body.dark-mode .password-input-wrap .form-control {
+            background: #1c2933;
+            border-color: #3a5364;
+            color: #ebf4f8;
+        }
+
+        body.dark-mode .password-input-wrap .form-control::placeholder {
+            color: #8da7b8;
+        }
+
+        body.dark-mode .password-input-wrap .btn {
+            background: #1f2d37;
+            border-color: #3a5364;
+            color: #c8dce8;
+        }
+
+        body.dark-mode .password-input-wrap .btn:hover {
+            background: #2a3b47;
+            color: #fff;
+        }
+
+        body.dark-mode .password-strength {
+            background: #15212b;
+            border-color: #304757;
+        }
+
+        body.dark-mode .password-strength-label,
+        body.dark-mode #passwordStrengthText {
+            color: #c2d6e2;
+        }
+
+        body.dark-mode .password-strength-bar {
+            background: #2a3d4b;
+        }
+
+        body.dark-mode .password-strength-list li {
+            color: #a6bac6;
+        }
+
+        body.dark-mode .password-strength-list li i {
+            color: #758b9a;
+        }
+
+        body.dark-mode .senha-side-card {
+            background: #141f28;
+            box-shadow: 0 0.8rem 1.8rem rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark-mode .senha-side-body {
+            background: linear-gradient(180deg, #162430 0%, #111b24 100%);
+        }
+
+        body.dark-mode .senha-side-list li {
+            color: #d1e0e8;
+        }
+
+        body.dark-mode .senha-side-list li i {
+            color: #68adcd;
+        }
+
+        body.dark-mode .target-user-data p,
+        body.dark-mode .target-user-data strong {
+            color: #d1e0e8;
+        }
+
+        body.dark-mode .senha-card .card-footer {
+            background: #121b23;
+            border-top: 1px solid #2a3d4b;
+        }
+
+        body.dark-mode .senha-card .text-muted {
+            color: #9fb4c2 !important;
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center senha-page-grid">
+        <div class="col-xl-7 col-lg-8">
+            <div class="card card-outline card-identity-summary senha-card">
+                <div class="card-header">
+                    <h3 class="card-title senha-card-title">
+                        <i class="fas fa-user-lock mr-1"></i>Resetar senha de {{ target_user.username }}
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="card-body senha-body">
+                        <p class="senha-card-subtitle text-muted mb-3">
+                            Defina uma senha temporária forte e institucional para o próximo acesso do usuário.
+                        </p>
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="form-group mb-0">
+                            <label class="password-group-label" for="{{ form.new_password1.id_for_label }}">{{ form.new_password1.label }}</label>
+                            <div class="input-group password-input-wrap">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-key"></i></span>
+                                </div>
+                                {{ form.new_password1 }}
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary js-password-toggle" data-target="{{ form.new_password1.id_for_label }}" title="Exibir/ocultar senha temporária" aria-label="Exibir ou ocultar senha temporária">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% if form.new_password1.errors %}<div class="text-danger small mt-1">{{ form.new_password1.errors|join:", " }}</div>{% endif %}
+                            {% if form.new_password1.help_text %}
+                                <small class="form-text text-muted">{{ form.new_password1.help_text|safe }}</small>
+                            {% endif %}
+
+                            <div class="password-strength">
+                                <div class="password-strength-label d-flex justify-content-between align-items-center">
+                                    <span>Força da senha</span>
+                                    <span id="passwordStrengthText">Não informada</span>
+                                </div>
+                                <div class="password-strength-bar">
+                                    <div class="password-strength-fill" id="passwordStrengthFill"></div>
+                                </div>
+                                <ul class="password-strength-list">
+                                    <li id="pwdRuleLength"><i class="fas fa-circle"></i>Mínimo de 10 caracteres</li>
+                                    <li id="pwdRuleUpperLower"><i class="fas fa-circle"></i>Letras maiúsculas e minúsculas</li>
+                                    <li id="pwdRuleDigit"><i class="fas fa-circle"></i>Pelo menos um número</li>
+                                    <li id="pwdRuleSpecial"><i class="fas fa-circle"></i>Pelo menos um caractere especial</li>
+                                    <li id="pwdRuleMatch"><i class="fas fa-circle"></i>Confirmação idêntica</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-0 mt-3">
+                            <label class="password-group-label" for="{{ form.new_password2.id_for_label }}">{{ form.new_password2.label }}</label>
+                            <div class="input-group password-input-wrap">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text"><i class="fas fa-check-circle"></i></span>
+                                </div>
+                                {{ form.new_password2 }}
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary js-password-toggle" data-target="{{ form.new_password2.id_for_label }}" title="Exibir/ocultar confirmação da senha" aria-label="Exibir ou ocultar confirmação da senha">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            {% if form.new_password2.errors %}<div class="text-danger small mt-1">{{ form.new_password2.errors|join:", " }}</div>{% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">Após o reset, o usuário ficará obrigado a cadastrar nova senha no próximo login.</small>
+                        <div class="ml-md-auto">
+                            <a class="btn btn-sm btn-light border mr-2" href="{% url 'usuarios:usuario-detail' target_user.pk %}">
+                                <i class="fas fa-arrow-left mr-1"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-sm btn-primary px-3">
+                                <i class="fas fa-unlock-alt mr-1"></i>Resetar senha
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-8">
+            <div class="card card-outline card-identity-summary senha-side-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-id-badge mr-1"></i>Usuário alvo
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="senha-side-body target-user-data">
+                    <p class="mb-2"><strong>Login:</strong> {{ target_user.username }}</p>
+                    <p class="mb-2"><strong>Nome:</strong> {{ target_user.get_full_name|default:"--" }}</p>
+                    <p class="mb-2"><strong>Matrícula:</strong> {{ target_perfil.matricula|default:"--" }}</p>
+                    <p class="mb-2"><strong>Login AD:</strong> {{ target_perfil.login_ad|default:"--" }}</p>
+                    <p class="mb-0">
+                        <strong>Status:</strong>
+                        {% if target_user.is_active %}
+                            <span class="badge badge-success">Ativo</span>
+                        {% else %}
+                            <span class="badge badge-danger">Inativo</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance senha-side-card mt-3">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="senha-side-body">
+                    <p class="text-muted small mb-3">No reset administrativo, preserve rastreabilidade e segurança da conta institucional.</p>
+                    <ul class="senha-side-list">
+                        <li><i class="fas fa-check"></i>Valide a identidade do usuário antes de executar o reset.</li>
+                        <li><i class="fas fa-check"></i>Comunique a troca obrigatória de senha no primeiro acesso.</li>
+                        <li><i class="fas fa-check"></i>Evite reutilizar padrões previsíveis de senha provisória.</li>
+                        <li><i class="fas fa-check"></i>Registre a motivação do reset em canal formal da unidade.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        (function () {
+            const toggles = document.querySelectorAll(".js-password-toggle");
+            toggles.forEach((toggleButton) => {
+                toggleButton.addEventListener("click", function () {
+                    const targetId = toggleButton.getAttribute("data-target");
+                    if (!targetId) return;
+                    const field = document.getElementById(targetId);
+                    if (!field) return;
+                    const isPassword = field.getAttribute("type") === "password";
+                    field.setAttribute("type", isPassword ? "text" : "password");
+                    const icon = toggleButton.querySelector("i");
+                    if (icon) {
+                        icon.classList.toggle("fa-eye", !isPassword);
+                        icon.classList.toggle("fa-eye-slash", isPassword);
+                    }
+                });
+            });
+        })();
+
+        (function () {
+            const pwd1 = document.getElementById("{{ form.new_password1.id_for_label }}");
+            const pwd2 = document.getElementById("{{ form.new_password2.id_for_label }}");
+            const fill = document.getElementById("passwordStrengthFill");
+            const text = document.getElementById("passwordStrengthText");
+            if (!pwd1 || !pwd2 || !fill || !text) return;
+
+            const rules = {
+                length: document.getElementById("pwdRuleLength"),
+                upperLower: document.getElementById("pwdRuleUpperLower"),
+                digit: document.getElementById("pwdRuleDigit"),
+                special: document.getElementById("pwdRuleSpecial"),
+                match: document.getElementById("pwdRuleMatch"),
+            };
+
+            const setRuleState = function (element, ok) {
+                if (!element) return;
+                element.classList.toggle("is-ok", !!ok);
+                const icon = element.querySelector("i");
+                if (!icon) return;
+                icon.classList.toggle("fa-circle", !ok);
+                icon.classList.toggle("fa-check-circle", !!ok);
+            };
+
+            const getStrengthProfile = function (score, hasValue) {
+                if (!hasValue) return { label: "Não informada", color: "#c6d1da" };
+                if (score <= 1) return { label: "Muito fraca", color: "#c0392b" };
+                if (score === 2) return { label: "Fraca", color: "#d35400" };
+                if (score === 3) return { label: "Média", color: "#d4ac0d" };
+                if (score === 4) return { label: "Forte", color: "#1f7a42" };
+                return { label: "Muito forte", color: "#0f5f2e" };
+            };
+
+            const evaluate = function () {
+                const value = pwd1.value || "";
+                const confirmValue = pwd2.value || "";
+
+                const hasLength = value.length >= 10;
+                const hasUpperLower = /[A-Z]/.test(value) && /[a-z]/.test(value);
+                const hasDigit = /\d/.test(value);
+                const hasSpecial = /[^A-Za-z0-9]/.test(value);
+                const hasMatch = value.length > 0 && value === confirmValue;
+
+                setRuleState(rules.length, hasLength);
+                setRuleState(rules.upperLower, hasUpperLower);
+                setRuleState(rules.digit, hasDigit);
+                setRuleState(rules.special, hasSpecial);
+                setRuleState(rules.match, hasMatch);
+
+                const score = [hasLength, hasUpperLower, hasDigit, hasSpecial, hasMatch].filter(Boolean).length;
+                const width = Math.max(0, Math.min(100, score * 20));
+                const profile = getStrengthProfile(score, value.length > 0);
+                fill.style.width = width + "%";
+                fill.style.backgroundColor = profile.color;
+                text.textContent = profile.label;
+            };
+
+            pwd1.addEventListener("input", evaluate);
+            pwd2.addEventListener("input", evaluate);
+            evaluate();
+        })();
+    </script>
+{% endblock %}

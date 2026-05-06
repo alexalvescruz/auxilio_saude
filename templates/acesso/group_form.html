@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Grupo | Acesso{% endblock %}
+{% block breadcrumbs %}Acesso / Grupos / Novo{% endblock %}
+{% block hero_title %}Novo Grupo Institucional{% endblock %}
+{% block hero_subtitle %}Criação de grupos para organização de permissões e governança de acesso.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <form method="post">
+                {% csrf_token %}
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-users-cog mr-1"></i>Cadastro do grupo
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="form-group mb-0">
+                            <label for="{{ form.name.id_for_label }}">
+                                {{ form.name.label }}{% if form.name.field.required %} <span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.help_text %}
+                                <small class="form-text text-muted">{{ form.name.help_text }}</small>
+                            {% endif %}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex align-items-center flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">
+                            O grupo será criado sem permissões iniciais.
+                        </small>
+                        <div class="ml-md-auto d-flex align-items-center justify-content-md-end flex-wrap">
+                            <a class="btn btn-sm btn-light border mr-2" href="{% url 'acesso:group-list' %}">
+                                <i class="fas fa-arrow-left mr-1"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-save mr-1"></i>Salvar grupo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2"><strong>Total de grupos:</strong> {{ total_groups }}</p>
+                    <p class="mb-2"><strong>Com permissões:</strong> {{ groups_with_permissions }}</p>
+                    <p class="mb-0"><strong>Sem permissões:</strong> {{ groups_without_permissions }}</p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-info-circle mr-1"></i>Boas práticas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2">Use nomes que reflitam processo e escopo do grupo.</p>
+                    <p class="mb-2">Evite grupos muito genéricos para reduzir risco de acesso excessivo.</p>
+                    <p class="mb-0">Após criar, vincule permissões apenas ao necessário.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

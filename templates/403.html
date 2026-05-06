@@ -1,0 +1,15 @@
+{% extends "errors/error_base.html" %}
+
+{% block title %}403 | Acesso negado{% endblock %}
+{% block error_code %}403{% endblock %}
+{% block code_color %}warning{% endblock %}
+{% block icon_class %}fa-user-lock{% endblock %}
+{% block icon_color %}warning{% endblock %}
+{% block heading %}Acesso negado{% endblock %}
+{% block message %}
+Você não possui permissão para acessar este recurso.
+{% if csrf_reason %}
+<br><small class="text-muted">Detalhe técnico: {{ csrf_reason }}</small>
+{% endif %}
+{% endblock %}
+

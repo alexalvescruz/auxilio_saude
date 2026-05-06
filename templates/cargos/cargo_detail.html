@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}Cargo {{ cargo_obj.descricao }} | Estrutura{% endblock %}
+{% block breadcrumbs %}Estrutura / Cargos / {{ cargo_obj.descricao }}{% endblock %}
+{% block hero_title %}Detalhes do Cargo{% endblock %}
+{% block hero_subtitle %}Visão completa de status, vigência, auditoria e funcionários vinculados.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-primary card-outline profile-showcase-card">
+                <div class="card-body p-0">
+                    <div class="profile-showcase__header">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <span class="profile-showcase__avatar img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark mr-3 mb-2 mb-md-0">
+                                <i class="fas fa-briefcase"></i>
+                            </span>
+                            <div class="profile-showcase__identity mb-2 mb-md-0">
+                                <h3 class="profile-showcase__name mb-1">{{ cargo_obj.descricao }}</h3>
+                                <p class="profile-showcase__username mb-2">Cargo institucional #{{ cargo_obj.pk }}</p>
+                                <div class="status-pill-wrap">
+                                    {% if cargo_obj.ativo %}
+                                        <span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>Ativo</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fas fa-times-circle mr-1"></i>Inativo</span>
+                                    {% endif %}
+                                    {% if cargo_obj.is_comissionado %}
+                                        <span class="badge badge-warning">Comissionado</span>
+                                    {% else %}
+                                        <span class="badge badge-secondary">Efetivo</span>
+                                    {% endif %}
+                                    {% if cargo_obj.is_comando %}
+                                        <span class="badge badge-primary">Comando</span>
+                                    {% endif %}
+                                    <span class="badge badge-info">{{ funcionarios_count }} funcionário(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-showcase__metrics row no-gutters">
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Código de integração</span>
+                                <span class="profile-metric__value">{{ cargo_obj.codigo_integracao|default:"--" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Vigência inicial</span>
+                                <span class="profile-metric__value">{{ cargo_obj.vigencia_inicio|date:"d/m/Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Vigência final</span>
+                                <span class="profile-metric__value">{{ cargo_obj.vigencia_fim|date:"d/m/Y"|default:"--" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-address-card mr-1"></i>Dados do cargo
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-field-grid">
+                        <div class="profile-field">
+                            <span class="profile-field__label">Descrição</span>
+                            <span class="profile-field__value">{{ cargo_obj.descricao }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Código de integração</span>
+                            <span class="profile-field__value">{{ cargo_obj.codigo_integracao|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Tipo</span>
+                            <span class="profile-field__value">
+                                {% if cargo_obj.is_comissionado %}Cargo em comissão{% else %}Cargo efetivo{% endif %}
+                            </span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Cargo de comando</span>
+                            <span class="profile-field__value">{% if cargo_obj.is_comando %}Sim{% else %}Não{% endif %}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Cargo pai</span>
+                            <span class="profile-field__value">{{ cargo_obj.cargo_pai.descricao|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Status</span>
+                            <span class="profile-field__value">{% if cargo_obj.ativo %}Ativo{% else %}Inativo{% endif %}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Vigência inicial</span>
+                            <span class="profile-field__value">{{ cargo_obj.vigencia_inicio|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Vigência final</span>
+                            <span class="profile-field__value">{{ cargo_obj.vigencia_fim|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'cargos:cargo-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list mb-2">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para lista
+                    </a>
+                    {% if perms.cargos.change_cargo %}
+                        <a href="{% url 'cargos:cargo-update' cargo_obj.pk %}" class="btn btn-sm btn-block btn-primary qa-btn qa-btn-edit mb-2">
+                            <i class="fas fa-edit mr-1"></i>Editar cargo
+                        </a>
+                    {% endif %}
+                    {% if perms.cargos.add_cargo %}
+                        <a href="{% url 'cargos:cargo-create' %}" class="btn btn-sm btn-block btn-success qa-btn qa-btn-new mb-2">
+                            <i class="fas fa-plus mr-1"></i>Novo cargo
+                        </a>
+                    {% endif %}
+                    {% if perms.cargos.change_cargo %}
+                        <form method="post" action="{% url 'cargos:cargo-toggle-status' cargo_obj.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'cargos:cargo-detail' cargo_obj.pk %}">
+                            {% if cargo_obj.ativo %}
+                                <button type="submit" class="btn btn-sm btn-block btn-danger qa-btn qa-btn-disable">
+                                    <i class="fas fa-ban mr-1"></i>Inativar cargo
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-sm btn-block btn-success qa-btn qa-btn-enable">
+                                    <i class="fas fa-check mr-1"></i>Ativar cargo
+                                </button>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Funcionários neste cargo:</strong> {{ funcionarios_count }}</p>
+                            <p class="mb-2"><strong>Cargos comissionados:</strong> {{ comissionados_count }}</p>
+                            <p class="mb-0"><strong>Cargos efetivos:</strong> {{ efetivos_count }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Tipo do cargo:</strong> {% if cargo_obj.is_comissionado %}Comissionado{% else %}Efetivo{% endif %}</p>
+                            <p class="mb-2"><strong>Status:</strong> {% if cargo_obj.ativo %}Ativo{% else %}Inativo{% endif %}</p>
+                            <p class="mb-0"><strong>ID interno:</strong> {{ cargo_obj.pk }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Mantenha o catálogo de cargos atualizado para reduzir inconsistências administrativas e impactos operacionais.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Mantenha descrição e vigência do cargo alinhadas ao ato normativo mais recente.</span></li>
+                        <li><i class="fas fa-check"></i><span>Antes de inativar, valide impacto em usuários vinculados e em processos dependentes.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.criado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado em:</strong> {{ cargo_obj.criado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.alterado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado em:</strong> {{ cargo_obj.alterado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-0">
+                            <strong>Encerrado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.encerrado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-0">
+                            <strong>Encerrado em:</strong>
+                            {% if cargo_obj.encerrado_em %}
+                                {{ cargo_obj.encerrado_em|date:"d/m/Y H:i" }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+

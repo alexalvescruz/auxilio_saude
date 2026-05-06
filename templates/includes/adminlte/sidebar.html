@@ -1,0 +1,283 @@
+<aside id="mainSidebar" class="main-sidebar sidebar-dark-primary elevation-4" aria-label="Menu lateral principal">
+    <a href="{% url 'core:home' %}" class="brand-link">
+        <span class="brand-image img-circle d-inline-flex align-items-center justify-content-center">AS</span>
+        <span class="brand-text font-weight-light">AuxilioSaude</span>
+    </a>
+
+    <div class="sidebar">
+        <div class="form-inline mt-2">
+            <div class="input-group" data-widget="sidebar-search">
+                <input class="form-control form-control-sidebar" type="search" placeholder="Buscar menu" aria-label="Buscar menu">
+                <div class="input-group-append">
+                    <button class="btn btn-sidebar" type="button" aria-label="Pesquisar no menu lateral">
+                        <i class="fas fa-search fa-fw"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="image">
+                <span id="sidebarAvatarWrapper" class="avatar-hover-preview{% if not request.user.is_authenticated or not request.user.perfil.foto_perfil %} d-none{% endif %}">
+                    <img
+                        id="sidebarAvatarThumb"
+                        src="{% if request.user.is_authenticated and request.user.perfil.foto_perfil %}{{ request.user.perfil.foto_perfil.url }}{% endif %}"
+                        alt="Foto do usuário"
+                        class="img-circle elevation-2 sidebar-avatar-img avatar-hover-preview__thumb"
+                    >
+                    <span class="avatar-hover-preview__zoom">
+                        <img id="sidebarAvatarZoom" src="{% if request.user.is_authenticated and request.user.perfil.foto_perfil %}{{ request.user.perfil.foto_perfil.url }}{% endif %}" alt="Foto ampliada do usuário">
+                    </span>
+                </span>
+                <span id="sidebarAvatarFallback" class="img-circle elevation-2 align-items-center justify-content-center bg-light text-dark sidebar-avatar sidebar-avatar-fallback{% if request.user.is_authenticated and request.user.perfil.foto_perfil %} d-none{% endif %}">
+                    <i class="fas fa-user"></i>
+                </span>
+            </div>
+            <div class="info">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'usuarios:meu-perfil' %}" class="d-block">
+                        {% if request.user.first_name %}
+                            {{ request.user.first_name }}
+                        {% else %}
+                            {{ request.user.get_username }}
+                        {% endif %}
+                    </a>
+                    <small class="text-muted">Acesso autenticado</small>
+                {% else %}
+                    <a href="#" class="d-block">Visitante</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <nav class="mt-2" aria-label="Navegação principal do sistema">
+            <ul class="nav nav-pills nav-sidebar flex-column nav-legacy nav-child-indent" data-widget="treeview" role="menu" data-accordion="false">
+                <li class="nav-header">NAVEGAÇÃO PRINCIPAL</li>
+                <li class="nav-item">
+                    <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.namespace == 'core' %}active{% endif %}">
+                        <i class="nav-icon fas fa-tachometer-alt"></i>
+                        <p>Painel Institucional</p>
+                    </a>
+                </li>
+
+                {% if nav_permissions.show_governanca_acesso_menu %}
+                    <li class="nav-item {% if request.resolver_match.namespace == 'acesso' %}menu-open{% endif %}">
+                        <a href="#" class="nav-link {% if request.resolver_match.namespace == 'acesso' %}active{% endif %}">
+                            <i class="nav-icon fas fa-user-shield"></i>
+                            <p>
+                                Gestão de Acesso
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            {% if nav_permissions.can_view_acesso_dashboard %}
+                                <li class="nav-item">
+                                    <a href="{% url 'acesso:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'acesso' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Painel de Acesso</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_view_group_list %}
+                                <li class="nav-item">
+                                    <a href="{% url 'acesso:group-list' %}" class="nav-link {% if request.resolver_match.url_name == 'group-list' or request.resolver_match.url_name == 'group-detail' or request.resolver_match.url_name == 'group-edit' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Grupos e Permissões</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_view_user_links %}
+                                <li class="nav-item">
+                                    <a href="{% url 'acesso:user-list' %}" class="nav-link {% if request.resolver_match.url_name == 'user-list' or request.resolver_match.url_name == 'user-detail' or request.resolver_match.url_name == 'user-groups-edit' or request.resolver_match.url_name == 'user-toggle-status' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Usuários e Vínculos</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
+
+                {% if nav_permissions.show_cargos_menu %}
+                    <li class="nav-item {% if request.resolver_match.namespace == 'cargos' %}menu-open{% endif %}">
+                        <a href="#" class="nav-link {% if request.resolver_match.namespace == 'cargos' %}active{% endif %}">
+                            <i class="nav-icon fas fa-briefcase"></i>
+                            <p>
+                                Gestão de Cargos
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            {% if nav_permissions.can_view_cargo_list %}
+                                {% if nav_permissions.can_view_cargos_dashboard %}
+                                    <li class="nav-item">
+                                        <a href="{% url 'cargos:cargo-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'cargo-dashboard' %}active{% endif %}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Painel de Cargos</p>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li class="nav-item">
+                                    <a href="{% url 'cargos:cargo-list' %}" class="nav-link {% if request.resolver_match.url_name == 'cargo-list' or request.resolver_match.url_name == 'cargo-detail' or request.resolver_match.url_name == 'cargo-update' or request.resolver_match.url_name == 'cargo-toggle-status' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Lista de Cargos</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_add_cargo %}
+                                <li class="nav-item">
+                                    <a href="{% url 'cargos:cargo-create' %}" class="nav-link {% if request.resolver_match.url_name == 'cargo-create' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Novo Cargo</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
+
+                {% if nav_permissions.show_unidades_menu %}
+                    <li class="nav-item {% if request.resolver_match.namespace == 'unidades' %}menu-open{% endif %}">
+                        <a href="#" class="nav-link {% if request.resolver_match.namespace == 'unidades' %}active{% endif %}">
+                            <i class="nav-icon fas fa-building"></i>
+                            <p>
+                                Unidades Administrativas
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            {% if nav_permissions.can_view_unidade_list %}
+                                {% if nav_permissions.can_view_unidades_dashboard %}
+                                    <li class="nav-item">
+                                        <a href="{% url 'unidades:unidade-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'unidade-dashboard' %}active{% endif %}">
+                                            <i class="far fa-circle nav-icon"></i>
+                                            <p>Painel de Unidades</p>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                <li class="nav-item">
+                                    <a href="{% url 'unidades:unidade-list' %}" class="nav-link {% if request.resolver_match.url_name == 'unidade-list' or request.resolver_match.url_name == 'unidade-detail' or request.resolver_match.url_name == 'unidade-update' or request.resolver_match.url_name == 'unidade-toggle-status' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Lista de Unidades</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_add_unidade %}
+                                <li class="nav-item">
+                                    <a href="{% url 'unidades:unidade-create' %}" class="nav-link {% if request.resolver_match.url_name == 'unidade-create' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Nova Unidade</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
+
+                {% if nav_permissions.show_usuarios_menu %}
+                    <li class="nav-item {% if request.resolver_match.namespace == 'usuarios' %}menu-open{% endif %}">
+                        <a href="#" class="nav-link {% if request.resolver_match.namespace == 'usuarios' %}active{% endif %}">
+                            <i class="nav-icon fas fa-id-card"></i>
+                            <p>
+                                Gestão de Usuários
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            {% if nav_permissions.can_view_usuarios_dashboard %}
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:usuario-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'usuario-dashboard' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Painel de Usuários</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_view_usuario_list %}
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:usuario-list' %}" class="nav-link {% if request.resolver_match.url_name == 'usuario-list' or request.resolver_match.url_name == 'usuario-detail' or request.resolver_match.url_name == 'usuario-update' or request.resolver_match.url_name == 'usuario-toggle-status' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Lista de Usuários</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:sgp-sync-dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'sgp-sync-dashboard' or request.resolver_match.url_name == 'sgp-sync-trigger' or request.resolver_match.url_name == 'sgp-sync-upload' or request.resolver_match.url_name == 'sgp-sync-detail' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Sincronização SGP</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_add_usuario %}
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:usuario-create' %}" class="nav-link {% if request.resolver_match.url_name == 'usuario-create' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Novo Usuário</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_access_profile %}
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:meu-perfil' %}" class="nav-link {% if request.resolver_match.url_name == 'meu-perfil' or request.resolver_match.url_name == 'meu-perfil-update' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Meu Perfil</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            {% if nav_permissions.can_change_own_password %}
+                                <li class="nav-item">
+                                    <a href="{% url 'usuarios:minha-senha' %}" class="nav-link {% if request.resolver_match.url_name == 'minha-senha' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Alterar Senha</p>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </li>
+                {% endif %}
+
+                {% if nav_permissions.show_operation_section %}
+                    <li class="nav-header">OPERAÇÃO</li>
+                    {% if nav_permissions.can_manage_system_parameters %}
+                        <li class="nav-item">
+                            <a href="{% url 'core:system-parameters' %}" class="nav-link {% if request.resolver_match.url_name == 'system-parameters' %}active{% endif %}">
+                                <i class="nav-icon fas fa-sliders-h"></i>
+                                <p>Parâmetros do Sistema</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% if nav_permissions.can_view_auditoria %}
+                        <li class="nav-item {% if request.resolver_match.namespace == 'auditoria' %}menu-open{% endif %}">
+                            <a href="#" class="nav-link {% if request.resolver_match.namespace == 'auditoria' %}active{% endif %}">
+                                <i class="nav-icon fas fa-clipboard-list"></i>
+                                <p>
+                                    Auditoria
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="{% url 'auditoria:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == 'auditoria' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Painel de Auditoria</p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="{% url 'auditoria:event-list' %}" class="nav-link {% if request.resolver_match.url_name == 'event-list' or request.resolver_match.url_name == 'event-detail' %}active{% endif %}">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Auditoria Corporativa</p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    {% if nav_permissions.can_access_django_admin %}
+                        <li class="nav-item">
+                            <a href="/admin/" class="nav-link {% if '/admin/' in request.path %}active{% endif %}">
+                                <i class="nav-icon fas fa-tools"></i>
+                                <p>Administração Django</p>
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</aside>

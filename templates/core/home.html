@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Institucional | AuxilioSaude{% endblock %}
+{% block breadcrumbs %}Painel Institucional{% endblock %}
+{% block hero_title %}Painel Institucional{% endblock %}
+{% block hero_subtitle %}Visão consolidada dos módulos de acesso, auditoria, cargos, unidades e usuários.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        {% for card in cards %}
+            <div class="col-lg-3 col-md-6 col-12">
+                {% if card.url %}
+                    <a href="{{ card.url }}" class="small-box {{ card.bg_class }} text-white text-decoration-none">
+                {% else %}
+                    <div class="small-box {{ card.bg_class }} text-white">
+                {% endif %}
+                    <div class="inner">
+                        <h3>{{ card.value }}</h3>
+                        <p class="mb-1"><strong>{{ card.label }}</strong></p>
+                        <p class="mb-0 text-sm">{{ card.description }}</p>
+                    </div>
+                    <div class="icon"><i class="{{ card.icon }}"></i></div>
+                    <div class="small-box-footer">
+                        {% if card.url %}
+                            {{ card.footer_label }} <i class="fas fa-arrow-circle-right"></i>
+                        {% else %}
+                            Sem atalho disponível
+                        {% endif %}
+                    </div>
+                {% if card.url %}
+                    </a>
+                {% else %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card card-outline card-primary">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-users mr-1"></i>Usuários e acesso</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                        <tr><th>Total de usuários</th><td class="text-right">{{ kpis.users_total }}</td></tr>
+                        <tr><th>Usuários ativos</th><td class="text-right">{{ kpis.users_active }}</td></tr>
+                        <tr><th>Usuários staff</th><td class="text-right">{{ kpis.users_staff }}</td></tr>
+                        <tr><th>Usuários sem cargo</th><td class="text-right">{{ kpis.users_sem_cargo }}</td></tr>
+                        <tr><th>Usuários sem unidade</th><td class="text-right">{{ kpis.users_sem_unidade }}</td></tr>
+                        <tr><th>Grupos de acesso</th><td class="text-right">{{ kpis.grupos_total }}</td></tr>
+                        <tr><th>Grupos com permissões</th><td class="text-right">{{ kpis.grupos_com_permissoes }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card card-outline card-info">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-sitemap mr-1"></i>Estrutura institucional</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                        <tr><th>Total de cargos</th><td class="text-right">{{ kpis.cargos_total }}</td></tr>
+                        <tr><th>Cargos ativos</th><td class="text-right">{{ kpis.cargos_ativos }}</td></tr>
+                        <tr><th>Cargos comissionados</th><td class="text-right">{{ kpis.cargos_comissionados }}</td></tr>
+                        <tr><th>Total de unidades</th><td class="text-right">{{ kpis.unidades_total }}</td></tr>
+                        <tr><th>Unidades ativas</th><td class="text-right">{{ kpis.unidades_ativas }}</td></tr>
+                        <tr><th>Eventos de auditoria (24h)</th><td class="text-right">{{ kpis.auditoria_24h }}</td></tr>
+                        <tr><th>Eventos de auditoria (7 dias)</th><td class="text-right">{{ kpis.auditoria_7d }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-outline card-secondary">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0"><i class="fas fa-clipboard-list mr-1"></i>Últimos eventos de auditoria</h3>
+            {% if auditoria_list_url %}
+                <a href="{{ auditoria_list_url }}" class="btn btn-sm btn-outline-secondary">
+                    <i class="fas fa-list mr-1"></i>Abrir auditoria completa
+                </a>
+            {% endif %}
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                    <tr>
+                        <th style="width: 170px;">Data</th>
+                        <th>Módulo</th>
+                        <th>Ação</th>
+                        <th>Status</th>
+                        <th>Executor</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for event in recent_audits %}
+                        <tr>
+                            <td>{{ event.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ event.modulo }}</td>
+                            <td>{{ event.get_acao_display }}</td>
+                            <td>{{ event.get_status_display }}</td>
+                            <td>{{ event.actor_display }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Sem eventos de auditoria visíveis para o perfil atual.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}

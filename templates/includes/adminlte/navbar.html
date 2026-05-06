@@ -1,0 +1,151 @@
+<nav class="main-header navbar navbar-expand navbar-white navbar-light" aria-label="Barra superior principal">
+    <ul class="navbar-nav">
+        <li class="nav-item">
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Expandir ou recolher menu lateral" aria-controls="mainSidebar">
+                <i class="fas fa-bars"></i>
+            </a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+            <a href="{% url 'core:home' %}" class="nav-link">Início</a>
+        </li>
+        {% if nav_permissions.show_governanca_acesso_menu %}
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="{% url 'acesso:home' %}" class="nav-link">Gestão de Acesso</a>
+            </li>
+        {% endif %}
+        {% if nav_permissions.can_view_cargo_list %}
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="{% url 'cargos:cargo-list' %}" class="nav-link">Cargos</a>
+            </li>
+        {% endif %}
+        {% if nav_permissions.can_view_unidade_list %}
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="{% url 'unidades:unidade-list' %}" class="nav-link">Unidades</a>
+            </li>
+        {% endif %}
+        {% if nav_permissions.can_view_usuario_list %}
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="{% url 'usuarios:usuario-list' %}" class="nav-link">Usuários</a>
+            </li>
+        {% endif %}
+    </ul>
+
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+            <a class="nav-link nav-icon-link" data-widget="navbar-search" href="#" role="button" aria-label="Buscar">
+                <i class="fas fa-search"></i>
+            </a>
+            <div class="navbar-search-block">
+                <form class="form-inline">
+                    <div class="input-group input-group-sm">
+                        <input class="form-control form-control-navbar" type="search" placeholder="Buscar módulo..." aria-label="Buscar módulo">
+                        <div class="input-group-append">
+                            <button class="btn btn-navbar" type="submit" aria-label="Executar busca no menu superior" title="Buscar">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <button class="btn btn-navbar" type="button" data-widget="navbar-search" aria-label="Fechar busca do menu superior" title="Fechar busca">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </li>
+
+        {% if nav_permissions.show_governanca_shortcuts %}
+            <li class="nav-item dropdown">
+                <a class="nav-link nav-icon-link" data-toggle="dropdown" href="#" aria-label="Abrir atalhos de governança" aria-haspopup="true" aria-expanded="false">
+                    <i class="far fa-bell"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+                    <span class="dropdown-item dropdown-header">Atalhos de Governança</span>
+                    {% if nav_permissions.can_view_group_list %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'acesso:group-list' %}" class="dropdown-item">
+                            <i class="fas fa-users-cog mr-2"></i>Grupos institucionais
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_view_user_links %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'acesso:user-list' %}" class="dropdown-item">
+                            <i class="fas fa-user-shield mr-2"></i>Usuários e vínculos
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_view_cargo_list %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'cargos:cargo-list' %}" class="dropdown-item">
+                            <i class="fas fa-briefcase mr-2"></i>Lista de cargos
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_view_unidade_list %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'unidades:unidade-list' %}" class="dropdown-item">
+                            <i class="fas fa-building mr-2"></i>Lista de unidades
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_view_usuario_list %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'usuarios:usuario-list' %}" class="dropdown-item">
+                            <i class="fas fa-id-card mr-2"></i>Lista de usuários
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_manage_system_parameters %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'core:system-parameters' %}" class="dropdown-item">
+                            <i class="fas fa-sliders-h mr-2"></i>Parâmetros do sistema
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_view_auditoria %}
+                        <div class="dropdown-divider"></div>
+                        <a href="{% url 'auditoria:event-list' %}" class="dropdown-item">
+                            <i class="fas fa-clipboard-list mr-2"></i>Auditoria corporativa
+                        </a>
+                    {% endif %}
+                    {% if nav_permissions.can_access_django_admin %}
+                        <div class="dropdown-divider"></div>
+                        <a href="/admin/" class="dropdown-item dropdown-footer">Abrir administração</a>
+                    {% endif %}
+                </div>
+            </li>
+        {% endif %}
+
+        <li class="nav-item">
+            <a class="nav-link nav-icon-link" href="#" role="button" data-theme-toggle aria-label="Ativar modo escuro" title="Modo escuro">
+                <i class="fas fa-moon"></i>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link nav-icon-link" data-widget="control-sidebar" data-slide="true" href="#" role="button" aria-label="Painel lateral">
+                <i class="fas fa-th-large"></i>
+            </a>
+        </li>
+
+        {% if request.user.is_authenticated %}
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'usuarios:meu-perfil' %}">
+                    <i class="fas fa-id-badge mr-1"></i>Meu perfil
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'usuarios:minha-senha' %}">
+                    <i class="fas fa-key mr-1"></i>Alterar senha
+                </a>
+            </li>
+            <li class="nav-item">
+                <form method="post" action="{% url 'logout' %}" class="m-0 p-0">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link nav-logout-btn">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Sair
+                    </button>
+                </form>
+            </li>
+        {% else %}
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'login' %}">
+                    <i class="fas fa-sign-in-alt mr-1"></i>Entrar
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>

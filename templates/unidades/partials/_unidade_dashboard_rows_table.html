@@ -1,0 +1,35 @@
+{% if rows %}
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0 group-detail-modal-table js-list-row-modal-table" data-row-modal-title="Detalhes completos da unidade">
+            <thead>
+            <tr>
+                <th style="width: 56px;">#</th>
+                <th>Unidade</th>
+                <th style="width: 130px;">Grupo</th>
+                <th style="width: 120px;">Status</th>
+                <th style="width: 130px;">Funcionários</th>
+                <th style="width: 130px;">Subunidades</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in rows %}
+                <tr
+                    class="js-unidades-dashboard-row js-list-row-modal-trigger"
+                    data-detail-url="{% url 'unidades:unidade-detail' row.id %}"
+                    data-row-modal-payload-url="{{ row.row_modal_payload_url }}"
+                >
+                    <td class="text-muted">{{ forloop.counter }}</td>
+                    <td><a href="{% url 'unidades:unidade-detail' row.id %}">{{ row.descricao }}</a></td>
+                    <td>{{ row.grupo }}</td>
+                    <td><span class="badge badge-{{ row.status_badge }}">{{ row.status }}</span></td>
+                    <td><span class="badge badge-primary">{{ row.funcionarios_count }}</span></td>
+                    <td><span class="badge badge-info">{{ row.subunidades_count }}</span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="p-3 text-muted">Nenhuma unidade encontrada para este recorte.</div>
+{% endif %}
+

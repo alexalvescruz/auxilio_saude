@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Parâmetros do Sistema{% endblock %}
+{% block breadcrumbs %}Parâmetros{% endblock %}
+{% block hero_title %}Parâmetros do Sistema{% endblock %}
+{% block hero_subtitle %}Defina regras globais de comportamento da aplicação.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <form method="post" id="system-parameters-form">
+                {% csrf_token %}
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+                        <h3 class="card-title mb-2 mb-md-0">
+                            <i class="fas fa-sliders-h mr-1"></i>Configurações institucionais
+                        </h3>
+                        <button type="button" class="btn btn-tool mb-2 mb-md-0" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <label for="{{ form.timeout_inatividade_minutos.id_for_label }}">
+                                Expiração do login por inatividade (minutos) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.timeout_inatividade_minutos }}
+                            {% if form.timeout_inatividade_minutos.help_text %}
+                                <small class="text-muted d-block mt-1">{{ form.timeout_inatividade_minutos.help_text }}</small>
+                            {% endif %}
+                            {% if form.timeout_inatividade_minutos.errors %}
+                                <div class="text-danger small mt-1 field-error">{{ form.timeout_inatividade_minutos.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.listagens_linhas_por_pagina.id_for_label }}">
+                                Quantidade de linhas por página nas listagens <span class="text-danger">*</span>
+                            </label>
+                            {{ form.listagens_linhas_por_pagina }}
+                            {% if form.listagens_linhas_por_pagina.help_text %}
+                                <small class="text-muted d-block mt-1">{{ form.listagens_linhas_por_pagina.help_text }}</small>
+                            {% endif %}
+                            {% if form.listagens_linhas_por_pagina.errors %}
+                                <div class="text-danger small mt-1 field-error">{{ form.listagens_linhas_por_pagina.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.mensagens_auto_fechamento_segundos.id_for_label }}">
+                                Tempo de auto-fechamento das mensagens (segundos) <span class="text-danger">*</span>
+                            </label>
+                            {{ form.mensagens_auto_fechamento_segundos }}
+                            {% if form.mensagens_auto_fechamento_segundos.help_text %}
+                                <small class="text-muted d-block mt-1">{{ form.mensagens_auto_fechamento_segundos.help_text }}</small>
+                            {% endif %}
+                            {% if form.mensagens_auto_fechamento_segundos.errors %}
+                                <div class="text-danger small mt-1 field-error">{{ form.mensagens_auto_fechamento_segundos.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.usuarios_historico_alteracoes_senha_limite.id_for_label }}">
+                                Quantidade de itens no histórico de alterações de senha <span class="text-danger">*</span>
+                            </label>
+                            {{ form.usuarios_historico_alteracoes_senha_limite }}
+                            {% if form.usuarios_historico_alteracoes_senha_limite.help_text %}
+                                <small class="text-muted d-block mt-1">{{ form.usuarios_historico_alteracoes_senha_limite.help_text }}</small>
+                            {% endif %}
+                            {% if form.usuarios_historico_alteracoes_senha_limite.errors %}
+                                <div class="text-danger small mt-1 field-error">{{ form.usuarios_historico_alteracoes_senha_limite.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <label for="{{ form.usuarios_sgp_sync_horario_execucao_diaria.id_for_label }}">
+                                Horário diário de execução da sincronização SGP <span class="text-danger">*</span>
+                            </label>
+                            {{ form.usuarios_sgp_sync_horario_execucao_diaria }}
+                            {% if form.usuarios_sgp_sync_horario_execucao_diaria.help_text %}
+                                <small class="text-muted d-block mt-1">{{ form.usuarios_sgp_sync_horario_execucao_diaria.help_text }}</small>
+                            {% endif %}
+                            {% if form.usuarios_sgp_sync_horario_execucao_diaria.errors %}
+                                <div class="text-danger small mt-1 field-error">{{ form.usuarios_sgp_sync_horario_execucao_diaria.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">
+                            Sessão: 1 a 480 minutos. Auto-fechamento de mensagens: 1 a 300 segundos. Histórico de senha: 1 a 50 linhas. Listagens: 1 a 100 linhas.
+                        </small>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <button type="submit" form="system-parameters-form" class="btn btn-sm btn-primary btn-block qa-btn qa-btn-save mb-2">
+                        <i class="fas fa-save mr-1"></i>Salvar parâmetros
+                    </button>
+                    <a href="{% url 'core:home' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-panel mb-2">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para início
+                    </a>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-shield-alt mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Sessão por inatividade:</strong></span>
+                        <span class="badge badge-info">{{ form.instance.timeout_inatividade_minutos }} min</span>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Listagens do sistema:</strong></span>
+                        <span class="badge badge-secondary">{{ form.instance.listagens_linhas_por_pagina }} linhas</span>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Auto-fechamento de mensagens:</strong></span>
+                        <span class="badge badge-secondary">{{ form.instance.mensagens_auto_fechamento_segundos }} s</span>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Histórico de senha:</strong></span>
+                        <span class="badge badge-dark">{{ form.instance.usuarios_historico_alteracoes_senha_limite }} linhas</span>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Sincronização SGP:</strong></span>
+                        <span class="badge badge-info">{{ form.instance.usuarios_sgp_sync_horario_execucao_diaria|time:"H:i" }}</span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Última atualização:</strong> {{ form.instance.atualizado_em|date:"d/m/Y H:i"|default:"--" }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Registro:</strong> ParametroSistema (ID 1)
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Atualizado em:</strong> {{ form.instance.atualizado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-0">
+                            <strong>Usuário na sessão:</strong> {{ request.user.get_full_name|default:request.user.username }}
+                        </div>
+                        <div class="col-sm-6 mb-0">
+                            <strong>Escopo:</strong> Parâmetros globais da aplicação
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% if audit_user %}
+    {% with full_name=audit_user.get_full_name %}
+        {% if full_name %}
+            {{ full_name }} ({{ audit_user.username }})
+        {% else %}
+            {{ audit_user.username }} ({{ audit_user.username }})
+        {% endif %}
+    {% endwith %}
+{% else %}
+    --
+{% endif %}

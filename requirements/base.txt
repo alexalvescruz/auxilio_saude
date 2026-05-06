@@ -1,0 +1,8 @@
+Django>=6.0,<6.1
+psycopg[binary]>=3.2,<4.0
+mysqlclient>=2.2,<3.0
+Pillow>=11.0,<13.0
+redis>=5.2,<6.0
+ldap3>=2.9,<3.0
+openpyxl>=3.1,<4.0
+playwright>=1.58,<2.0

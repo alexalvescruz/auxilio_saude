@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_create %}Nova Unidade{% else %}Editar Unidade {{ unidade_obj.descricao|default:object.descricao }}{% endif %} | Estrutura{% endblock %}
+{% block breadcrumbs %}Estrutura / Unidades / {% if is_create %}Nova{% else %}Editar{% endif %}{% endblock %}
+{% block hero_title %}{% if is_create %}Nova Unidade Administrativa{% else %}Editar Unidade Administrativa{% endif %}{% endblock %}
+{% block hero_subtitle %}Manutencao de unidades administrativas com auditoria e vigência automatica.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <form method="post" id="unidade-form">
+                {% csrf_token %}
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+                        <h3 class="card-title mb-2 mb-md-0">
+                            <i class="fas fa-edit mr-1"></i>{% if is_create %}Cadastrar unidade{% else %}Atualizar unidade{% endif %}
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-12 form-group">
+                                <label for="{{ form.descricao.id_for_label }}">
+                                    {{ form.descricao.label }}{% if form.descricao.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.descricao }}
+                                {% if form.descricao.errors %}
+                                    <div class="text-danger small mt-1">{{ form.descricao.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label for="{{ form.sigla.id_for_label }}">
+                                    {{ form.sigla.label }}{% if form.sigla.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.sigla }}
+                                {% if form.sigla.errors %}
+                                    <div class="text-danger small mt-1">{{ form.sigla.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label for="{{ form.grupo.id_for_label }}">
+                                    {{ form.grupo.label }}{% if form.grupo.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.grupo }}
+                                {% if form.grupo.errors %}
+                                    <div class="text-danger small mt-1">{{ form.grupo.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label for="{{ form.codigo_integracao.id_for_label }}">
+                                    {{ form.codigo_integracao.label }}{% if form.codigo_integracao.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.codigo_integracao }}
+                                {% if form.codigo_integracao.errors %}
+                                    <div class="text-danger small mt-1">{{ form.codigo_integracao.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.lotacao_data_inicial.id_for_label }}">
+                                    {{ form.lotacao_data_inicial.label }}{% if form.lotacao_data_inicial.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.lotacao_data_inicial }}
+                                    <div class="input-group-append" data-target="#{{ form.lotacao_data_inicial.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.lotacao_data_inicial.errors %}
+                                    <div class="text-danger small mt-1">{{ form.lotacao_data_inicial.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.lotacao_data_final.id_for_label }}">
+                                    {{ form.lotacao_data_final.label }}{% if form.lotacao_data_final.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.lotacao_data_final }}
+                                    <div class="input-group-append" data-target="#{{ form.lotacao_data_final.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.lotacao_data_final.errors %}
+                                    <div class="text-danger small mt-1">{{ form.lotacao_data_final.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.telefone.id_for_label }}">
+                                    {{ form.telefone.label }}{% if form.telefone.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.telefone }}
+                                {% if form.telefone.errors %}
+                                    <div class="text-danger small mt-1">{{ form.telefone.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.ramal.id_for_label }}">
+                                    {{ form.ramal.label }}{% if form.ramal.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.ramal }}
+                                {% if form.ramal.errors %}
+                                    <div class="text-danger small mt-1">{{ form.ramal.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-5 form-group">
+                                <label for="{{ form.email_unidade.id_for_label }}">
+                                    {{ form.email_unidade.label }}{% if form.email_unidade.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.email_unidade }}
+                                {% if form.email_unidade.errors %}
+                                    <div class="text-danger small mt-1">{{ form.email_unidade.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-7 form-group">
+                                <label for="{{ form.unidade_vinculada.id_for_label }}">
+                                    {{ form.unidade_vinculada.label }}{% if form.unidade_vinculada.field.required %} <span class="text-danger">*</span>{% endif %}
+                                </label>
+                                {{ form.unidade_vinculada }}
+                                {% if form.unidade_vinculada.errors %}
+                                    <div class="text-danger small mt-1">{{ form.unidade_vinculada.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="custom-control custom-switch mb-2 mt-2">
+                            {{ form.ativo }}
+                            <label class="custom-control-label" for="{{ form.ativo.id_for_label }}">
+                                {{ form.ativo.label }}
+                            </label>
+                        </div>
+                        <small class="text-muted d-block mb-3">
+                            Desmarcado significa unidade inativa.
+                        </small>
+
+                    </div>
+
+                    <div class="card-footer d-flex align-items-center flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">
+                            {% if is_create %}
+                                Novo registro de unidade administrativa.
+                            {% else %}
+                                Registro em manutenção: <strong>{{ unidade_obj.descricao|default:object.descricao }}</strong>
+                            {% endif %}
+                        </small>
+                        <div class="ml-auto d-flex align-items-center justify-content-end flex-wrap">
+                            <a class="btn btn-sm btn-light border mr-2" href="{% url 'unidades:unidade-list' %}">
+                                <i class="fas fa-arrow-left mr-1"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-save mr-1"></i>Salvar Unidade
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0"><strong>Unidades ativas:</strong> {{ active_unidades_count }}</p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-exclamation-circle mr-1"></i>Observações
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2">
+                        A vinculação de funcionários às unidades é gerenciada exclusivamente no Cadastro Corporativo de Usuários.
+                    </p>
+                    <p class="mb-0">
+                        <strong>Vigência automática:</strong>
+                        data inicial preenchida na criação; data final preenchida ao inativar; data final limpa ao reativar.
+                    </p>
+                    <p class="mt-2 mb-0">
+                        Essa vigência é <strong>interna ao sistema de Governança</strong> (campos de vigência do cadastro da unidade) e
+                        <strong>não substitui</strong> as datas do sistema de origem SHF
+                        (<em>Data inicial da lotação (origem)</em> e <em>Data final da lotação (origem)</em>).
+                    </p>
+                </div>
+            </div>
+
+            {% if not is_create %}
+                <div class="card card-outline card-identity-audit">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-history mr-1"></i>Auditoria atual
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body text-sm">
+                        <div class="row">
+                            <div class="col-sm-6 mb-2">
+                                <strong>Criado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.criado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <strong>Criado Em:</strong> {{ unidade_obj.criado_em|date:"d/m/Y H:i"|default:"--" }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-2">
+                                <strong>Alterado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.alterado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <strong>Alterado Em:</strong> {{ unidade_obj.alterado_em|date:"d/m/Y H:i"|default:"--" }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-0">
+                                <strong>Encerrado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.encerrado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-0">
+                                <strong>Encerrado Em:</strong>
+                                {% if unidade_obj.encerrado_em %}
+                                    {{ unidade_obj.encerrado_em|date:"d/m/Y H:i" }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/telefone-mask.js' %}"></script>
+    <script>
+        if (window.SGPTelefoneMask) {
+            window.SGPTelefoneMask.bind();
+        }
+    </script>
+{% endblock %}
+

@@ -1,0 +1,659 @@
+{% extends "base.html" %}
+
+{% block title %}Acesso e Permissões | AuxilioSaude{% endblock %}
+{% block breadcrumbs %}Governança de Acesso{% endblock %}
+{% block hero_title %}Governança de Acesso{% endblock %}
+{% block hero_subtitle %}Gestão institucional de usuários, grupos e permissões com rastreabilidade organizacional.{% endblock %}
+
+{% block hero %}
+    <div class="row">
+        <div class="col-12">
+            <div class="callout callout-info hero-callout">
+                <h5><i class="fas fa-user-lock mr-2"></i>Controle centralizado de identidade e autorização</h5>
+                <p class="mb-2">Este módulo concentra a governança de grupos institucionais e vínculos de usuários por perfil operacional.</p>
+                <div class="metric-strip">
+                    <span class="badge badge-info metric-badge">Grupos: {{ total_groups }}</span>
+                    <span class="badge badge-success metric-badge">Usuários ativos: {{ active_users }}</span>
+                    <span class="badge badge-secondary metric-badge">Usuários inativos: {{ inactive_users }}</span>
+                    <span class="badge badge-primary metric-badge">Usuários totais: {{ total_users }}</span>
+                    <span class="badge badge-warning metric-badge">Grupos com permissões: {{ groups_with_permissions }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-5">
+        <div class="col mb-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info elevation-1"><i class="fas fa-users-cog"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Grupos institucionais</span>
+                    <span class="info-box-number">{{ total_groups }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col mb-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-success elevation-1"><i class="fas fa-user-check"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Usuários ativos</span>
+                    <span class="info-box-number">{{ active_users }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col mb-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-secondary elevation-1"><i class="fas fa-user-slash"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Usuários inativos</span>
+                    <span class="info-box-number">{{ inactive_users }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col mb-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning elevation-1"><i class="fas fa-layer-group"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Grupos com permissões</span>
+                    <span class="info-box-number">{{ groups_with_permissions }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col mb-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-danger elevation-1"><i class="fas fa-user-shield"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Usuários totais</span>
+                    <span class="info-box-number">{{ total_users }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="small-box bg-info">
+                <div class="inner">
+                    <h3>Grupos</h3>
+                    <p>Visualize e ajuste permissões dos grupos institucionais.</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-users-cog"></i>
+                </div>
+                <a href="{% url 'acesso:group-list' %}" class="small-box-footer">
+                    Abrir grupos <i class="fas fa-arrow-circle-right"></i>
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6 col-12">
+            <div class="small-box bg-danger">
+                <div class="inner">
+                    <h3>Usuários</h3>
+                    <p>Associe usuários aos grupos conforme perfil institucional.</p>
+                </div>
+                <div class="icon">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <a href="{% url 'acesso:user-list' %}" class="small-box-footer">
+                    Abrir usuários <i class="fas fa-arrow-circle-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-info-circle mr-1"></i>Boas práticas de governança
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2"><strong>Menor privilégio:</strong> vincule cada usuário apenas aos grupos necessários para sua função atual.</p>
+                    <p class="mb-2"><strong>Grupos especializados:</strong> prefira grupos por processo/área em vez de grupos genéricos.</p>
+                    <p class="mb-2"><strong>Revisão periódica:</strong> valide permissões sensíveis em ciclos mensais.</p>
+                    <p class="mb-0"><strong>Rastreabilidade:</strong> documente mudanças relevantes de perfil para facilitar auditorias.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-summary h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-tasks mr-1"></i>Rotina recomendada de manutenção
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2"><strong>1.</strong> Revise grupos sem permissões e confirme se devem continuar ativos.</p>
+                    <p class="mb-2"><strong>2.</strong> Verifique usuários ativos sem grupo e conclua o vínculo institucional.</p>
+                    <p class="mb-2"><strong>3.</strong> Remova vínculos de usuários desligados ou movimentados de área.</p>
+                    <p class="mb-0"><strong>4.</strong> Padronize nomes de grupos para facilitar busca e gestão contínua.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-audit h-100">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>Indicadores de atenção
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span>Grupos sem permissões</span>
+                        {% if groups_without_permissions_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-warning js-acesso-indicator-trigger"
+                                data-modal-id="acessoGroupsWithoutPermModal"
+                                data-toggle="tooltip"
+                                title="Exibir grupos sem permissões"
+                                aria-label="Exibir grupos sem permissões"
+                            >
+                                {{ groups_without_permissions }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span>Usuários sem grupo</span>
+                        {% if users_without_groups_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-info js-acesso-indicator-trigger"
+                                data-modal-id="acessoUsersWithoutGroupModal"
+                                data-toggle="tooltip"
+                                title="Exibir usuários sem grupo"
+                                aria-label="Exibir usuários sem grupo"
+                            >
+                                {{ users_without_groups }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span>Usuários ativos sem grupo</span>
+                        {% if active_users_without_groups_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-danger js-acesso-indicator-trigger"
+                                data-modal-id="acessoActiveUsersWithoutGroupModal"
+                                data-toggle="tooltip"
+                                title="Exibir usuários ativos sem grupo"
+                                aria-label="Exibir usuários ativos sem grupo"
+                            >
+                                {{ active_users_without_groups }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-0 text-muted">
+                        Priorize a regularização dos itens acima para reduzir risco de acesso inadequado.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-acesso-indicator-modal"
+        id="acessoGroupsWithoutPermModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="acessoGroupsWithoutPermLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="acessoGroupsWithoutPermLabel">Grupos sem permissões</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if groups_without_permissions_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th>Grupo</th>
+                                    <th style="width: 120px;">ID</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for row in groups_without_permissions_rows %}
+                                    <tr
+                                        class="js-acesso-indicator-row{% if perms.auth.change_group %} js-group-permissions-link-row{% endif %}"
+                                        {% if perms.auth.change_group %}
+                                            data-group-permissions-url="{% url 'acesso:group-edit' row.id %}"
+                                            tabindex="0"
+                                            role="link"
+                                            aria-label="Abrir atribuição de permissões para o grupo {{ row.name }}"
+                                            title="Abrir atribuição de permissões para o grupo {{ row.name }}"
+                                        {% endif %}
+                                    >
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>{{ row.name }}</td>
+                                        <td>{{ row.id }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhum grupo sem permissões.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if groups_without_permissions_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if groups_without_permissions_rows|length > 5 %}5{% else %}{{ groups_without_permissions_rows|length }}{% endif %}
+                        de {{ groups_without_permissions_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-acesso-indicator-pager">
+                        <nav aria-label="Paginação de grupos" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-acesso-indicator-modal"
+        id="acessoUsersWithoutGroupModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="acessoUsersWithoutGroupLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="acessoUsersWithoutGroupLabel">Usuários sem grupo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if users_without_groups_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 72px;">Foto</th>
+                                    <th style="width: 130px;">Matrícula</th>
+                                    <th>Nome</th>
+                                    <th style="width: 120px;">Status</th>
+                                    <th style="width: 260px;">Cargo</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for row in users_without_groups_rows %}
+                                    <tr
+                                        class="js-acesso-indicator-row{% if perms.auth.change_user %} js-user-groups-link-row{% endif %}"
+                                        {% if perms.auth.change_user %}
+                                            data-user-groups-url="{% url 'acesso:user-groups-edit' row.user_id %}"
+                                            tabindex="0"
+                                            role="link"
+                                            aria-label="Abrir atribuição de grupos para {{ row.full_name }}"
+                                            title="Abrir atribuição de grupos para {{ row.full_name }}"
+                                        {% endif %}
+                                    >
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if row.foto_url %}
+                                                <span class="avatar-hover-preview user-list-avatar">
+                                                    <img src="{{ row.foto_url }}" alt="Foto de {{ row.full_name }}" class="img-circle elevation-2 avatar-hover-preview__thumb user-list-avatar__thumb">
+                                                    <span class="avatar-hover-preview__zoom"><img src="{{ row.foto_url }}" alt="Foto ampliada de {{ row.full_name }}"></span>
+                                                </span>
+                                            {% else %}
+                                                <span class="img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark user-list-avatar__thumb"><i class="fas fa-user"></i></span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ row.matricula }}</td>
+                                        <td><div class="font-weight-600">{{ row.full_name }}</div><small class="text-muted">({{ row.login }})</small></td>
+                                        <td><span class="badge badge-{{ row.status_badge }}">{{ row.status }}</span></td>
+                                        <td>{{ row.cargo }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhum usuário sem grupo.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if users_without_groups_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if users_without_groups_rows|length > 5 %}5{% else %}{{ users_without_groups_rows|length }}{% endif %}
+                        de {{ users_without_groups_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-acesso-indicator-pager">
+                        <nav aria-label="Paginação de usuários sem grupo" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-acesso-indicator-modal"
+        id="acessoActiveUsersWithoutGroupModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="acessoActiveUsersWithoutGroupLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="acessoActiveUsersWithoutGroupLabel">Usuários ativos sem grupo</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if active_users_without_groups_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 72px;">Foto</th>
+                                    <th style="width: 130px;">Matrícula</th>
+                                    <th>Nome</th>
+                                    <th style="width: 120px;">Status</th>
+                                    <th style="width: 260px;">Cargo</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for row in active_users_without_groups_rows %}
+                                    <tr
+                                        class="js-acesso-indicator-row{% if perms.auth.change_user %} js-user-groups-link-row{% endif %}"
+                                        {% if perms.auth.change_user %}
+                                            data-user-groups-url="{% url 'acesso:user-groups-edit' row.user_id %}"
+                                            tabindex="0"
+                                            role="link"
+                                            aria-label="Abrir atribuição de grupos para {{ row.full_name }}"
+                                            title="Abrir atribuição de grupos para {{ row.full_name }}"
+                                        {% endif %}
+                                    >
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if row.foto_url %}
+                                                <span class="avatar-hover-preview user-list-avatar">
+                                                    <img src="{{ row.foto_url }}" alt="Foto de {{ row.full_name }}" class="img-circle elevation-2 avatar-hover-preview__thumb user-list-avatar__thumb">
+                                                    <span class="avatar-hover-preview__zoom"><img src="{{ row.foto_url }}" alt="Foto ampliada de {{ row.full_name }}"></span>
+                                                </span>
+                                            {% else %}
+                                                <span class="img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark user-list-avatar__thumb"><i class="fas fa-user"></i></span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ row.matricula }}</td>
+                                        <td><div class="font-weight-600">{{ row.full_name }}</div><small class="text-muted">({{ row.login }})</small></td>
+                                        <td><span class="badge badge-{{ row.status_badge }}">{{ row.status }}</span></td>
+                                        <td>{{ row.cargo }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhum usuário ativo sem grupo.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if active_users_without_groups_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if active_users_without_groups_rows|length > 5 %}5{% else %}{{ active_users_without_groups_rows|length }}{% endif %}
+                        de {{ active_users_without_groups_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-acesso-indicator-pager">
+                        <nav aria-label="Paginação de usuários ativos sem grupo" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const triggers = document.querySelectorAll(".js-acesso-indicator-trigger");
+            if (triggers.length && window.jQuery) {
+                triggers.forEach((trigger) => {
+                    const modalId = trigger.getAttribute("data-modal-id");
+                    if (!modalId) return;
+                    const modalEl = document.getElementById(modalId);
+                    if (!modalEl) return;
+
+                const pageRows = Array.from(modalEl.querySelectorAll(".js-acesso-indicator-row"));
+                const pagerEl = modalEl.querySelector(".js-acesso-indicator-pager");
+                const paginationEl = modalEl.querySelector(".js-modal-pagination");
+                const firstItem = modalEl.querySelector(".js-page-item-first");
+                const prevItem = modalEl.querySelector(".js-page-item-prev");
+                const nextItem = modalEl.querySelector(".js-page-item-next");
+                const lastItem = modalEl.querySelector(".js-page-item-last");
+                const firstBtn = modalEl.querySelector(".js-page-first");
+                const prevBtn = modalEl.querySelector(".js-page-prev");
+                const nextBtn = modalEl.querySelector(".js-page-next");
+                const lastBtn = modalEl.querySelector(".js-page-last");
+                const goBtn = modalEl.querySelector(".js-page-go");
+                const pageInput = modalEl.querySelector(".js-page-input");
+                const pageSummary = modalEl.querySelector(".js-page-summary");
+                const pageSize = parseInt(modalEl.getAttribute("data-page-size") || "5", 10);
+                const totalRows = pageRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const updateTooltip = function (element, text) {
+                    if (!element) return;
+                    element.setAttribute("title", text);
+                    element.setAttribute("aria-label", text);
+                    if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                        window.SGPUIStandards.refreshTooltips(element);
+                    }
+                };
+
+                const renderPageNumbers = function () {
+                    if (!paginationEl || !nextItem) return;
+                    paginationEl.querySelectorAll(".js-page-item-number").forEach((el) => el.remove());
+                    const start = Math.max(1, currentPage - 2);
+                    const end = Math.min(totalPages, currentPage + 2);
+                    for (let page = start; page <= end; page += 1) {
+                        const li = document.createElement("li");
+                        li.className = "page-item js-page-item-number" + (page === currentPage ? " active" : "");
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "page-link js-page-number";
+                        btn.textContent = String(page);
+                        btn.setAttribute("data-page", String(page));
+                        btn.setAttribute("data-toggle", "tooltip");
+                        updateTooltip(btn, "Ir para a página " + page);
+                        btn.addEventListener("click", function () {
+                            currentPage = page;
+                            renderPage();
+                        });
+                        li.appendChild(btn);
+                        paginationEl.insertBefore(li, nextItem);
+                    }
+                };
+
+                const renderPage = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    pageRows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    const visibleStart = totalRows ? start + 1 : 0;
+                    const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                    if (pageSummary) {
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                    if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                    if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                    if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                    if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                    if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                    if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                    renderPageNumbers();
+                };
+
+                if (pagerEl && pageRows.length <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; renderPage(); });
+                if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderPage(); });
+                if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); renderPage(); });
+                if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; renderPage(); });
+
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        renderPage();
+                    });
+                    pageInput.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            goBtn.click();
+                        }
+                    });
+                }
+
+                const openModal = function () {
+                    const $modal = window.jQuery(modalEl);
+                    if ($modal.hasClass("show")) return;
+                    $modal.modal("show");
+                };
+
+                window.jQuery(modalEl).on("shown.bs.modal", function () {
+                    currentPage = 1;
+                    renderPage();
+                });
+
+                    renderPage();
+                    trigger.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        openModal();
+                    });
+                });
+            }
+
+            const bindRowNavigation = function (selector, dataAttr) {
+                const rows = document.querySelectorAll(selector);
+                rows.forEach((row) => {
+                    const targetUrl = row.getAttribute(dataAttr);
+                    if (!targetUrl) return;
+
+                    row.style.cursor = "pointer";
+                    row.addEventListener("click", function (event) {
+                        if (event.target.closest("a, button, input, select, textarea, label")) return;
+                        window.location.href = targetUrl;
+                    });
+                    row.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            window.location.href = targetUrl;
+                        }
+                    });
+                });
+            };
+
+            bindRowNavigation(
+                ".js-user-groups-link-row[data-user-groups-url]",
+                "data-user-groups-url"
+            );
+            bindRowNavigation(
+                ".js-group-permissions-link-row[data-group-permissions-url]",
+                "data-group-permissions-url"
+            );
+        })();
+    </script>
+{% endblock %}
+
+

@@ -1,0 +1,331 @@
+{% extends "base.html" %}
+
+{% block title %}Usuário {{ user_obj.username }} | Cadastro{% endblock %}
+{% block breadcrumbs %}Painel / Usuários / {{ user_obj.username }}{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuarios_dashboard %}
+            <a href="{% url 'usuarios:usuario-dashboard' %}">Painel</a>
+        {% else %}
+            Painel
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuario_list %}
+            <a href="{% url 'usuarios:usuario-list' %}">Usuários</a>
+        {% else %}
+            Usuários
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">{{ user_obj.username }}</li>
+{% endblock %}
+{% block hero_title %}Detalhes do Usuário{% endblock %}
+{% block hero_subtitle %}Visão completa de dados pessoais, funcionais e vínculos institucionais.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-primary card-outline profile-showcase-card">
+                <div class="card-body p-0">
+                    <div class="profile-showcase__header">
+                        <div class="d-flex align-items-center flex-wrap">
+                            {% if perfil.foto_perfil %}
+                                <span class="avatar-hover-preview profile-showcase__avatar mr-3 mb-2 mb-md-0">
+                                    <img src="{{ perfil.foto_perfil.url }}" alt="Foto de {{ user_obj.username }}" class="img-circle elevation-2 avatar-hover-preview__thumb">
+                                    <span class="avatar-hover-preview__zoom">
+                                        <img src="{{ perfil.foto_perfil.url }}" alt="Foto ampliada de {{ user_obj.username }}">
+                                    </span>
+                                </span>
+                            {% else %}
+                                <span class="profile-showcase__avatar img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark mr-3 mb-2 mb-md-0">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                            {% endif %}
+                            <div class="profile-showcase__identity mb-2 mb-md-0">
+                                <h3 class="profile-showcase__name mb-1">
+                                    {{ user_obj.get_full_name|default:user_obj.username }}
+                                </h3>
+                                <p class="profile-showcase__username mb-2">@{{ user_obj.username }}</p>
+                                <div class="status-pill-wrap">
+                                    {% if user_obj.is_active %}
+                                        <span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>Ativo</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fas fa-times-circle mr-1"></i>Inativo</span>
+                                    {% endif %}
+                                    {% if user_obj.is_superuser %}
+                                        <span class="badge badge-danger">Superusuário</span>
+                                    {% elif user_obj.is_staff %}
+                                        <span class="badge badge-warning">Staff</span>
+                                    {% else %}
+                                        <span class="badge badge-info">Operacional</span>
+                                    {% endif %}
+                                    <span class="badge badge-secondary">{{ user_obj.groups.count }} grupo(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-showcase__metrics row no-gutters">
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">E-mail corporativo</span>
+                                <span class="profile-metric__value">{{ user_obj.email|default:"--" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Telefone</span>
+                                <span class="profile-metric__value">{{ perfil.telefone|default:"--" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Último acesso</span>
+                                <span class="profile-metric__value">
+                                    {% if user_obj.last_login %}
+                                        {{ user_obj.last_login|date:"d/m/Y H:i" }}
+                                    {% else %}
+                                        --
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-address-card mr-1"></i>Dados pessoais e funcionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-field-grid">
+                        <div class="profile-field">
+                            <span class="profile-field__label">Primeiro nome</span>
+                            <span class="profile-field__value">{{ user_obj.first_name|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Sobrenome</span>
+                            <span class="profile-field__value">{{ user_obj.last_name|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Matrícula</span>
+                            <span class="profile-field__value">{{ perfil.matricula|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Login do AD</span>
+                            <span class="profile-field__value">{{ perfil.login_ad|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">E-mail corporativo</span>
+                            <span class="profile-field__value">{{ user_obj.email|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">E-mail pessoal</span>
+                            <span class="profile-field__value">{{ perfil.email_pessoal|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Data de nascimento</span>
+                            <span class="profile-field__value">{{ perfil.data_nascimento|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Data de ingresso</span>
+                            <span class="profile-field__value">{{ perfil.data_ingresso_tjsp|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Data de desligamento</span>
+                            <span class="profile-field__value">{{ perfil.data_desligamento_tjsp|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Primeiro acesso pendente</span>
+                            <span class="profile-field__value">{% if perfil.deve_trocar_senha %}Sim{% else %}Não{% endif %}</span>
+                        </div>
+                        <div class="profile-field profile-field--full">
+                            <span class="profile-field__label">Endereço</span>
+                            <span class="profile-field__value">{{ perfil.endereco|default:"--" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-briefcase mr-1"></i>Vínculo institucional e acesso
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-field-grid">
+                        <div class="profile-field">
+                            <span class="profile-field__label">Cargo atual</span>
+                            <span class="profile-field__value">{{ cargo_atual.descricao|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Unidade atual</span>
+                            <span class="profile-field__value">{{ unidade_atual.descricao|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field profile-field--full">
+                            <span class="profile-field__label">Grupos vinculados</span>
+                            <span class="profile-field__value">
+                                {% for group in user_obj.groups.all %}
+                                    <span class="badge badge-secondary mr-1 mb-1">{{ group.name }}</span>
+                                {% empty %}
+                                    --
+                                {% endfor %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'usuarios:usuario-dashboard' %}" class="btn btn-sm btn-block btn-outline-primary qa-btn qa-btn-panel mb-2">
+                        <i class="fas fa-chart-line mr-1"></i>Voltar para o painel de usuários
+                    </a>
+                    <a href="{% url 'usuarios:usuario-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list mb-2">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para lista
+                    </a>
+                    {% if perms.auth.change_user %}
+                        <a href="{% url 'usuarios:usuario-update' user_obj.pk %}" class="btn btn-sm btn-block btn-primary qa-btn qa-btn-edit mb-2">
+                            <i class="fas fa-edit mr-1"></i>Editar usuário
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.add_user %}
+                        <a href="{% url 'usuarios:usuario-create' %}" class="btn btn-sm btn-block btn-success qa-btn qa-btn-new mb-2">
+                            <i class="fas fa-plus mr-1"></i>Novo usuário
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.change_user and request.user.pk != user_obj.pk %}
+                        <a href="{% url 'usuarios:usuario-reset-senha' user_obj.pk %}" class="btn btn-sm btn-block btn-outline-danger qa-btn qa-btn-reset mb-2">
+                            <i class="fas fa-unlock-alt mr-1"></i>Resetar senha
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.change_user %}
+                        <form method="post" action="{% url 'usuarios:usuario-toggle-status' user_obj.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'usuarios:usuario-detail' user_obj.pk %}">
+                            {% if user_obj.is_active %}
+                                <button type="submit" class="btn btn-sm btn-block btn-danger qa-btn qa-btn-disable">
+                                    <i class="fas fa-user-slash mr-1"></i>Inativar usuário
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-sm btn-block btn-success qa-btn qa-btn-enable">
+                                    <i class="fas fa-user-check mr-1"></i>Ativar usuário
+                                </button>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Cargo atual:</strong> {{ cargo_atual.descricao|default:"--" }}</p>
+                            <p class="mb-2"><strong>Unidade atual:</strong> {{ unidade_atual.descricao|default:"--" }}</p>
+                            <p class="mb-0"><strong>Grupos de acesso:</strong> {{ user_obj.groups.count }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Login AD:</strong> {{ perfil.login_ad|default:"--" }}</p>
+                            <p class="mb-2"><strong>Matrícula:</strong> {{ perfil.matricula|default:"--" }}</p>
+                            <p class="mb-0"><strong>Foto de perfil:</strong> {% if perfil.foto_perfil %}Cadastrada{% else %}Não cadastrada{% endif %}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Mantenha o cadastro funcional completo para assegurar conformidade, suporte operacional e rastreabilidade de ações.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Mantenha cargo, unidade e grupos sincronizados com a função exercida pelo usuário.</span></li>
+                        <li><i class="fas fa-check"></i><span>Use reset e inativação somente com demanda formal, mantendo rastreabilidade da decisão.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Conta criada em:</strong> {{ user_obj.date_joined|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Último acesso:</strong>
+                            {% if user_obj.last_login %}
+                                {{ user_obj.last_login|date:"d/m/Y H:i" }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-0">
+                            <strong>Perfil criado em:</strong> {{ perfil.criado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                        <div class="col-sm-6 mb-0">
+                            <strong>Perfil atualizado em:</strong> {{ perfil.atualizado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

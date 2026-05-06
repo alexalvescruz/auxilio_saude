@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+
+{% block title %}Painel de Auditoria | Operação{% endblock %}
+{% block breadcrumbs %}Auditoria / Painel{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_auditoria %}
+            <a href="{% url 'auditoria:event-list' %}">Auditoria</a>
+        {% else %}
+            Auditoria
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Painel</li>
+{% endblock %}
+{% block hero_title %}Painel de Auditoria{% endblock %}
+{% block hero_subtitle %}Visão executiva dos eventos corporativos registrados no sistema.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if total_events %}
+            <a href="{{ card_links.total_events }}" class="small-box bg-info text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-info text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ total_events }}</h3>
+                    <p>Total de eventos</p>
+                </div>
+                <div class="icon"><i class="fas fa-clipboard-list"></i></div>
+                <div class="small-box-footer">{% if total_events %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if total_events %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if events_today %}
+            <a href="{{ card_links.events_today }}" class="small-box bg-primary text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-primary text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ events_today }}</h3>
+                    <p>Eventos hoje</p>
+                </div>
+                <div class="icon"><i class="fas fa-calendar-day"></i></div>
+                <div class="small-box-footer">{% if events_today %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if events_today %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if events_success %}
+            <a href="{{ card_links.events_success }}" class="small-box bg-success text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-success text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ events_success }}</h3>
+                    <p>Eventos com sucesso</p>
+                </div>
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <div class="small-box-footer">{% if events_success %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if events_success %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if events_denied %}
+            <a href="{{ card_links.events_denied }}" class="small-box bg-warning text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-warning text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ events_denied }}</h3>
+                    <p>Acessos negados</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-shield"></i></div>
+                <div class="small-box-footer">{% if events_denied %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if events_denied %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if events_errors %}
+            <a href="{{ card_links.events_errors }}" class="small-box bg-danger text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-danger text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ events_errors }}</h3>
+                    <p>Eventos com erro</p>
+                </div>
+                <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+                <div class="small-box-footer">{% if events_errors %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if events_errors %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if events_login_failed %}
+            <a href="{{ card_links.events_login_failed }}" class="small-box bg-secondary text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-secondary text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ events_login_failed }}</h3>
+                    <p>Falhas de login</p>
+                </div>
+                <div class="icon"><i class="fas fa-lock"></i></div>
+                <div class="small-box-footer">{% if events_login_failed %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if events_login_failed %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-layer-group mr-1"></i>Eventos por módulo
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Módulo</th>
+                            <th style="width: 140px;">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in eventos_por_modulo %}
+                            <tr class="js-auditoria-dashboard-list-row{% if item.list_url %} js-auditoria-dashboard-list-row-click{% endif %}" {% if item.list_url %}data-list-url="{{ item.list_url }}"{% endif %}>
+                                <td>{{ item.modulo }}</td>
+                                <td>{{ item.total }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted py-4">Sem dados consolidados.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-business-time mr-1"></i>Indicadores institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Eventos nas últimas 24h:</strong></span>
+                        <span class="badge badge-primary">{{ events_last_24h }}</span>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Sucesso:</strong></span>
+                        <a href="{{ card_links.events_success }}" class="btn btn-xs btn-success">{{ events_success }}</a>
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <span><strong>Negado:</strong></span>
+                        <a href="{{ card_links.events_denied }}" class="btn btn-xs btn-warning">{{ events_denied }}</a>
+                    </p>
+                    <p class="mb-0 d-flex justify-content-between align-items-center">
+                        <span><strong>Erro:</strong></span>
+                        <a href="{{ card_links.events_errors }}" class="btn btn-xs btn-danger">{{ events_errors }}</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-tasks mr-1"></i>Ações mais executadas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th style="width: 56px;">#</th>
+                            <th>Ação</th>
+                            <th style="width: 120px;">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in eventos_por_acao %}
+                            <tr class="js-auditoria-dashboard-list-row js-auditoria-dashboard-list-row-click" data-list-url="{{ item.list_url }}">
+                                <td class="text-muted">{{ forloop.counter }}</td>
+                                <td>{{ item.label }}</td>
+                                <td>{{ item.total }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">Sem dados de ação.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-radiation-alt mr-1"></i>Eventos críticos recentes
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes do evento">
+                        <thead>
+                        <tr>
+                            <th style="width: 56px;">#</th>
+                            <th style="width: 150px;">Data/Hora</th>
+                            <th>Módulo</th>
+                            <th style="width: 130px;">Status</th>
+                            <th style="width: 90px;">Ação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for event in eventos_criticos_recentes %}
+                            <tr class="js-list-row-modal-trigger" data-detail-url="{% url 'auditoria:event-detail' event.pk %}" data-row-modal-payload-url="{{ event.row_modal_payload_url }}">
+                                <td class="text-muted">{{ forloop.counter }}</td>
+                                <td>{{ event.created_at|date:"d/m/Y H:i:s" }}</td>
+                                <td>{{ event.modulo|upper }}</td>
+                                <td>
+                                    {% if event.status == "success" %}
+                                        <span class="badge badge-success">{{ event.status_label }}</span>
+                                    {% elif event.status == "denied" %}
+                                        <span class="badge badge-warning">{{ event.status_label }}</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">{{ event.status_label }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ event.acao_label }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Não há eventos críticos recentes.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-outline card-identity-guidance">
+        <div class="card-header">
+            <h3 class="card-title mb-0">
+                <i class="fas fa-stream mr-1"></i>Eventos mais recentes
+            </h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes do evento">
+                <thead>
+                <tr>
+                    <th style="width: 56px;">#</th>
+                    <th style="width: 170px;">Data/Hora</th>
+                    <th style="width: 220px;">Executor</th>
+                    <th style="width: 170px;">Módulo</th>
+                    <th style="width: 150px;">Ação</th>
+                    <th style="width: 120px;">Status</th>
+                    <th>Entidade</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for event in eventos_recentes %}
+                    <tr class="js-list-row-modal-trigger" data-detail-url="{% url 'auditoria:event-detail' event.pk %}" data-row-modal-payload-url="{{ event.row_modal_payload_url }}">
+                        <td class="text-muted">{{ forloop.counter }}</td>
+                        <td>{{ event.created_at|date:"d/m/Y H:i:s" }}</td>
+                        <td>{{ event.actor_display }}</td>
+                        <td>{{ event.modulo|upper }}</td>
+                        <td>{{ event.acao_label }}</td>
+                        <td>
+                            {% if event.status == "success" %}
+                                <span class="badge badge-success">{{ event.status_label }}</span>
+                            {% elif event.status == "denied" %}
+                                <span class="badge badge-warning">{{ event.status_label }}</span>
+                            {% else %}
+                                <span class="badge badge-danger">{{ event.status_label }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ event.entidade_tipo|default:"--" }} ({{ event.entidade_id|default:"--" }})</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Nenhum evento registrado.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        (function () {
+            const rows = document.querySelectorAll(".js-auditoria-dashboard-list-row-click");
+            rows.forEach((row) => {
+                row.style.cursor = "pointer";
+                row.addEventListener("click", function (event) {
+                    const target = event.target;
+                    if (target && target.closest("a, button, input, select, textarea, label")) {
+                        return;
+                    }
+                    const listUrl = row.getAttribute("data-list-url");
+                    if (listUrl) {
+                        window.location.href = listUrl;
+                    }
+                });
+            });
+        })();
+    </script>
+{% endblock %}
+
+

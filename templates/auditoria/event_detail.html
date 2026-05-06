@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% load auditoria_extras %}
+
+{% block title %}Evento de Auditoria #{{ event_obj.pk }} | Operação{% endblock %}
+{% block breadcrumbs %}Auditoria / Auditoria Corporativa / Evento {{ event_obj.pk }}{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_auditoria %}
+            <a href="{% url 'auditoria:dashboard' %}">Auditoria</a>
+        {% else %}
+            Auditoria
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_auditoria %}
+            <a href="{% url 'auditoria:event-list' %}">Auditoria Corporativa</a>
+        {% else %}
+            Auditoria Corporativa
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Evento {{ event_obj.pk }}</li>
+{% endblock %}
+{% block hero_title %}Evento de Auditoria #{{ event_obj.pk }}{% endblock %}
+{% block hero_subtitle %}Detalhamento completo da operação registrada para suporte de rastreabilidade corporativa.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-primary card-outline profile-showcase-card">
+                <div class="card-body p-0">
+                    <div class="profile-showcase__header">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <span class="profile-showcase__avatar img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark mr-3 mb-2 mb-md-0">
+                                <i class="fas fa-stream"></i>
+                            </span>
+                            <div class="profile-showcase__identity mb-2 mb-md-0">
+                                <h3 class="profile-showcase__name mb-1">Evento #{{ event_obj.pk }}</h3>
+                                <p class="profile-showcase__username mb-2">{{ event_obj.modulo|upper }} · {{ event_obj.get_acao_display }}</p>
+                                <div class="status-pill-wrap">
+                                    {% if event_obj.status == "success" %}
+                                        <span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>{{ event_obj.get_status_display }}</span>
+                                    {% elif event_obj.status == "denied" %}
+                                        <span class="badge badge-warning"><i class="fas fa-ban mr-1"></i>{{ event_obj.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fas fa-exclamation-triangle mr-1"></i>{{ event_obj.get_status_display }}</span>
+                                    {% endif %}
+                                    <span class="badge badge-info">{{ event_obj.method|default:"--" }}</span>
+                                    <span class="badge badge-secondary">{{ event_obj.actor_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-showcase__metrics row no-gutters">
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Data/Hora</span>
+                                <span class="profile-metric__value">{{ event_obj.created_at|date:"d/m/Y H:i:s" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Entidade</span>
+                                <span class="profile-metric__value">{{ event_obj.entidade_tipo|default:"--" }} ({{ event_obj.entidade_id|default:"--" }})</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Request ID</span>
+                                <span class="profile-metric__value">{{ event_obj.request_id|default:"--" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-address-card mr-1"></i>Contexto do evento
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-field-grid">
+                        <div class="profile-field">
+                            <span class="profile-field__label">Executor</span>
+                            <span class="profile-field__value">{{ event_obj.actor_display }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Tela</span>
+                            <span class="profile-field__value">{{ event_obj.tela|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Módulo</span>
+                            <span class="profile-field__value">{{ event_obj.modulo|upper }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Ação</span>
+                            <span class="profile-field__value">{{ event_obj.get_acao_display }}</span>
+                        </div>
+                        <div class="profile-field profile-field--full">
+                            <span class="profile-field__label">Descrição da entidade</span>
+                            <span class="profile-field__value">{{ event_obj.entidade_label|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field profile-field--full">
+                            <span class="profile-field__label">Observação</span>
+                            <span class="profile-field__value">{{ event_obj.observacao|default:"--" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-exchange-alt mr-1"></i>Campos alterados
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if event_obj.changed_fields %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead>
+                                <tr>
+                                    <th style="width: 180px;">Campo</th>
+                                    <th>Valor anterior</th>
+                                    <th>Valor novo</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for field_name in event_obj.changed_fields %}
+                                    <tr>
+                                        <td><code>{{ field_name }}</code></td>
+                                        <td>
+                                            {% with value=event_obj.before_data|get_item:field_name %}
+                                                {% if event_obj.before_data|has_item:field_name %}
+                                                    <pre class="mb-0 small">{{ value|pretty_json }}</pre>
+                                                {% else %}
+                                                    <span class="text-muted">--</span>
+                                                {% endif %}
+                                            {% endwith %}
+                                        </td>
+                                        <td>
+                                            {% with value=event_obj.after_data|get_item:field_name %}
+                                                {% if event_obj.after_data|has_item:field_name %}
+                                                    <pre class="mb-0 small">{{ value|pretty_json }}</pre>
+                                                {% else %}
+                                                    <span class="text-muted">--</span>
+                                                {% endif %}
+                                            {% endwith %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Este evento não possui diffs de campo registrados.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-database mr-1"></i>Snapshots
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted text-uppercase mb-2">Snapshot anterior</h6>
+                            <pre class="small mb-0">{{ event_obj.before_data|pretty_json }}</pre>
+                        </div>
+                        <div class="col-md-6 mt-3 mt-md-0">
+                            <h6 class="text-muted text-uppercase mb-2">Snapshot atual</h6>
+                            <pre class="small mb-0">{{ event_obj.after_data|pretty_json }}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'auditoria:dashboard' %}" class="btn btn-sm btn-block btn-outline-primary qa-btn qa-btn-panel mb-2">
+                        <i class="fas fa-chart-line mr-1"></i>Voltar para painel de auditoria
+                    </a>
+                    <a href="{% url 'auditoria:event-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para auditoria
+                    </a>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-info-circle mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Status:</strong> {{ event_obj.get_status_display }}</p>
+                            <p class="mb-2"><strong>Método:</strong> {{ event_obj.method|default:"--" }}</p>
+                            <p class="mb-0"><strong>Módulo:</strong> {{ event_obj.modulo|upper }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Tela:</strong> {{ event_obj.tela|default:"--" }}</p>
+                            <p class="mb-2"><strong>Ação:</strong> {{ event_obj.get_acao_display }}</p>
+                            <p class="mb-0"><strong>ID evento:</strong> {{ event_obj.pk }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Use os eventos de auditoria como evidência oficial para investigação técnica e tomada de decisão operacional.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Correlacione o evento com logs técnicos via request ID antes de concluir qualquer diagnóstico.</span></li>
+                        <li><i class="fas fa-check"></i><span>Priorize investigação de registros com status negado ou erro para resposta operacional rápida.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado em:</strong> {{ event_obj.created_at|date:"d/m/Y H:i:s" }}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Executor:</strong> {{ event_obj.actor_display }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>IP:</strong> {{ event_obj.ip_address|default:"--" }}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Request ID:</strong> {{ event_obj.request_id|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 mb-0">
+                            <strong>Caminho:</strong>
+                            <span class="d-block text-break">{{ event_obj.path|default:"--" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+

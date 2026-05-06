@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Unidade {{ unidade_obj.descricao }} | Estrutura{% endblock %}
+{% block breadcrumbs %}Estrutura / Unidades / {{ unidade_obj.sigla }}{% endblock %}
+{% block hero_title %}Detalhes da Unidade Administrativa{% endblock %}
+{% block hero_subtitle %}Visão completa de status, vigência, auditoria e funcionários vinculados.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-primary card-outline profile-showcase-card">
+                <div class="card-body p-0">
+                    <div class="profile-showcase__header">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <span class="profile-showcase__avatar img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark mr-3 mb-2 mb-md-0">
+                                <i class="fas fa-building"></i>
+                            </span>
+                            <div class="profile-showcase__identity mb-2 mb-md-0">
+                                <h3 class="profile-showcase__name mb-1">{{ unidade_obj.descricao }}</h3>
+                                <p class="profile-showcase__username mb-2">{{ unidade_obj.sigla }} · Unidade #{{ unidade_obj.pk }}</p>
+                                <div class="status-pill-wrap">
+                                    {% if unidade_obj.ativo %}
+                                        <span class="badge badge-success"><i class="fas fa-check-circle mr-1"></i>Ativa</span>
+                                    {% else %}
+                                        <span class="badge badge-danger"><i class="fas fa-times-circle mr-1"></i>Inativa</span>
+                                    {% endif %}
+                                    <span class="badge badge-info">{{ funcionarios_count }} funcionário(s)</span>
+                                    <span class="badge badge-secondary">{{ unidade_obj.grupo }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-showcase__metrics row no-gutters">
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Telefone</span>
+                                <span class="profile-metric__value">{{ unidade_obj.telefone|default:"--" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">E-mail da unidade</span>
+                                <span class="profile-metric__value">{{ unidade_obj.email_unidade|default:"--" }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Código de integração</span>
+                                <span class="profile-metric__value">{{ unidade_obj.codigo_integracao|default:"--" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-address-card mr-1"></i>Dados da unidade
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-field-grid">
+                        <div class="profile-field">
+                            <span class="profile-field__label">Descrição</span>
+                            <span class="profile-field__value">{{ unidade_obj.descricao }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Sigla</span>
+                            <span class="profile-field__value">{{ unidade_obj.sigla }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Grupo</span>
+                            <span class="profile-field__value">{{ unidade_obj.grupo }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Status</span>
+                            <span class="profile-field__value">{% if unidade_obj.ativo %}Ativa{% else %}Inativa{% endif %}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Data inicial da lotação</span>
+                            <span class="profile-field__value">{{ unidade_obj.lotacao_data_inicial|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Data final da lotação</span>
+                            <span class="profile-field__value">{{ unidade_obj.lotacao_data_final|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Vigência inicial</span>
+                            <span class="profile-field__value">{{ unidade_obj.vigencia_inicio|date:"d/m/Y" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Vigência final</span>
+                            <span class="profile-field__value">{{ unidade_obj.vigencia_fim|date:"d/m/Y"|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Telefone</span>
+                            <span class="profile-field__value">{{ unidade_obj.telefone|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Ramal</span>
+                            <span class="profile-field__value">{{ unidade_obj.ramal|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">E-mail da unidade</span>
+                            <span class="profile-field__value">{{ unidade_obj.email_unidade|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field">
+                            <span class="profile-field__label">Código de integração</span>
+                            <span class="profile-field__value">{{ unidade_obj.codigo_integracao|default:"--" }}</span>
+                        </div>
+                        <div class="profile-field profile-field--full">
+                            <span class="profile-field__label">Unidade vinculada (superior)</span>
+                            <span class="profile-field__value">{{ unidade_obj.unidade_vinculada.descricao|default:"--" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'unidades:unidade-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list mb-2">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para lista
+                    </a>
+                    {% if perms.unidades.change_unidadeadministrativa %}
+                        <a href="{% url 'unidades:unidade-update' unidade_obj.pk %}" class="btn btn-sm btn-block btn-primary qa-btn qa-btn-edit mb-2">
+                            <i class="fas fa-edit mr-1"></i>Editar unidade
+                        </a>
+                    {% endif %}
+                    {% if perms.unidades.add_unidadeadministrativa %}
+                        <a href="{% url 'unidades:unidade-create' %}" class="btn btn-sm btn-block btn-success qa-btn qa-btn-new mb-2">
+                            <i class="fas fa-plus mr-1"></i>Nova unidade
+                        </a>
+                    {% endif %}
+                    {% if perms.unidades.change_unidadeadministrativa %}
+                        <form method="post" action="{% url 'unidades:unidade-toggle-status' unidade_obj.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'unidades:unidade-detail' unidade_obj.pk %}">
+                            {% if unidade_obj.ativo %}
+                                <button type="submit" class="btn btn-sm btn-block btn-danger qa-btn qa-btn-disable">
+                                    <i class="fas fa-ban mr-1"></i>Inativar unidade
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-sm btn-block btn-success qa-btn qa-btn-enable">
+                                    <i class="fas fa-check mr-1"></i>Ativar unidade
+                                </button>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Funcionários na unidade:</strong> {{ funcionarios_count }}</p>
+                            <p class="mb-2"><strong>Subunidades vinculadas:</strong> {{ subunidades_count }}</p>
+                            <p class="mb-0"><strong>Unidades ativas:</strong> {{ active_unidades_count }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <p class="mb-2"><strong>Grupo:</strong> {{ unidade_obj.grupo }}</p>
+                            <p class="mb-2"><strong>Status:</strong> {% if unidade_obj.ativo %}Ativa{% else %}Inativa{% endif %}</p>
+                            <p class="mb-0"><strong>ID interno:</strong> {{ unidade_obj.pk }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Consolide dados estruturais e de contato para fortalecer integrações e comunicação entre áreas institucionais.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Padronize dados de contato e vigência para apoiar comunicação e integrações institucionais.</span></li>
+                        <li><i class="fas fa-check"></i><span>Revise vínculos e subunidades regularmente para evitar sobreposição ou lacunas organizacionais.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-history mr-1"></i>Auditoria atual</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.criado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado em:</strong> {{ unidade_obj.criado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.alterado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado em:</strong> {{ unidade_obj.alterado_em|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-0">
+                            <strong>Encerrado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=unidade_obj.encerrado_por %}
+                        </div>
+                        <div class="col-sm-6 mb-0">
+                            <strong>Encerrado em:</strong>
+                            {% if unidade_obj.encerrado_em %}
+                                {{ unidade_obj.encerrado_em|date:"d/m/Y H:i" }}
+                            {% else %}
+                                --
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+

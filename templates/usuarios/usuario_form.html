@@ -1,0 +1,1082 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if is_create %}Novo Usuário{% else %}Editar Usuário {{ user_obj.username }}{% endif %} | Cadastro{% endblock %}
+{% block breadcrumbs %}Painel / Usuários / {% if is_create %}Novo{% else %}Editar{% endif %}{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuarios_dashboard %}
+            <a href="{% url 'usuarios:usuario-dashboard' %}">Painel</a>
+        {% else %}
+            Painel
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuario_list %}
+            <a href="{% url 'usuarios:usuario-list' %}">Usuários</a>
+        {% else %}
+            Usuários
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">{% if is_create %}Novo{% else %}Editar{% endif %}</li>
+{% endblock %}
+{% block hero_title %}{% if is_create %}Novo Usuário{% else %}Editar Usuário{% endif %}{% endblock %}
+{% block hero_subtitle %}Cadastro corporativo completo com perfil funcional e vínculos organizacionais.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <form id="usuarioForm" data-is-create="{% if is_create %}1{% else %}0{% endif %}" method="post" enctype="multipart/form-data" action="{% if is_create %}{% url 'usuarios:usuario-create' %}{% else %}{% url 'usuarios:usuario-update' user_obj.pk %}{% endif %}">
+                {% csrf_token %}
+                {{ form.username.as_hidden }}
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-user-edit mr-1"></i>{% if is_create %}Cadastrar usuário{% else %}Atualizar usuário{% endif %}
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body">
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.matricula.id_for_label }}">{{ form.matricula.label }}{% if form.matricula.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.matricula }}
+                                {% if form.matricula.errors %}<div class="text-danger small mt-1">{{ form.matricula.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.first_name.id_for_label }}">{{ form.first_name.label }}{% if form.first_name.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}<div class="text-danger small mt-1">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.last_name.id_for_label }}">{{ form.last_name.label }}{% if form.last_name.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}<div class="text-danger small mt-1">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.login_ad.id_for_label }}">{{ form.login_ad.label }}{% if form.login_ad.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.login_ad }}
+                                {% if form.login_ad.errors %}<div class="text-danger small mt-1">{{ form.login_ad.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.cargo.id_for_label }}">{{ form.cargo.label }}{% if form.cargo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.cargo }}
+                                {% if form.cargo.errors %}<div class="text-danger small mt-1">{{ form.cargo.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.unidade.id_for_label }}">{{ form.unidade.label }}{% if form.unidade.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.unidade }}
+                                {% if form.unidade.errors %}<div class="text-danger small mt-1">{{ form.unidade.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.email_corporativo.id_for_label }}">{{ form.email_corporativo.label }}{% if form.email_corporativo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.email_corporativo }}
+                                {% if form.email_corporativo.errors %}<div class="text-danger small mt-1">{{ form.email_corporativo.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="{{ form.email_pessoal.id_for_label }}">{{ form.email_pessoal.label }}{% if form.email_pessoal.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.email_pessoal }}
+                                {% if form.email_pessoal.errors %}<div class="text-danger small mt-1">{{ form.email_pessoal.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.telefone.id_for_label }}">{{ form.telefone.label }}{% if form.telefone.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                {{ form.telefone }}
+                                {% if form.telefone.errors %}<div class="text-danger small mt-1">{{ form.telefone.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.data_nascimento.id_for_label }}">{{ form.data_nascimento.label }}{% if form.data_nascimento.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.data_nascimento }}
+                                    <div class="input-group-append" data-target="#{{ form.data_nascimento.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.data_nascimento.errors %}<div class="text-danger small mt-1">{{ form.data_nascimento.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.data_ingresso_tjsp.id_for_label }}">{{ form.data_ingresso_tjsp.label }}{% if form.data_ingresso_tjsp.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.data_ingresso_tjsp }}
+                                    <div class="input-group-append" data-target="#{{ form.data_ingresso_tjsp.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.data_ingresso_tjsp.errors %}<div class="text-danger small mt-1">{{ form.data_ingresso_tjsp.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label for="{{ form.data_desligamento_tjsp.id_for_label }}">{{ form.data_desligamento_tjsp.label }}{% if form.data_desligamento_tjsp.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                                <div class="input-group date" data-target-input="nearest">
+                                    {{ form.data_desligamento_tjsp }}
+                                    <div class="input-group-append" data-target="#{{ form.data_desligamento_tjsp.id_for_label }}" data-toggle="datetimepicker">
+                                        <div class="input-group-text"><i class="far fa-calendar-alt"></i></div>
+                                    </div>
+                                </div>
+                                {% if form.data_desligamento_tjsp.errors %}<div class="text-danger small mt-1">{{ form.data_desligamento_tjsp.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.endereco.id_for_label }}">{{ form.endereco.label }}{% if form.endereco.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                            {{ form.endereco }}
+                            {% if form.endereco.errors %}<div class="text-danger small mt-1">{{ form.endereco.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer">
+                        <small class="text-muted mb-2 mb-md-0">
+                            {% if is_create %}
+                                Novo registro institucional de usuário.
+                            {% else %}
+                                Registro em manutenção: <strong>{{ user_obj.username }}</strong>
+                            {% endif %}
+                        </small>
+                    </div>
+                </div>
+
+                <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-camera mr-1"></i>Foto de perfil
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-photo-preview-wrap mb-3">
+                        {% if is_create %}
+                            <span id="fotoPerfilPreviewWrapper" class="avatar-hover-preview d-none">
+                                <img id="fotoPerfilPreview" src="" alt="Pré-visualização da foto de perfil" class="img-fluid img-circle elevation-2 profile-photo-preview avatar-hover-preview__thumb">
+                                <span class="avatar-hover-preview__zoom">
+                                    <img id="fotoPerfilPreviewZoom" src="" alt="Foto ampliada para preview">
+                                </span>
+                            </span>
+                            <div id="fotoPerfilPreviewPlaceholder" class="text-muted small mt-2">Selecione uma imagem para visualizar o preview.</div>
+                        {% elif perfil_obj.foto_perfil %}
+                            <span id="fotoPerfilPreviewWrapper" class="avatar-hover-preview">
+                                <img id="fotoPerfilPreview" src="{{ perfil_obj.foto_perfil.url }}" alt="Pré-visualização da foto de perfil" class="img-fluid img-circle elevation-2 profile-photo-preview avatar-hover-preview__thumb">
+                                <span class="avatar-hover-preview__zoom">
+                                    <img id="fotoPerfilPreviewZoom" src="{{ perfil_obj.foto_perfil.url }}" alt="Foto ampliada para preview">
+                                </span>
+                            </span>
+                            <div id="fotoPerfilPreviewPlaceholder" class="text-muted small mt-2 d-none">Selecione uma imagem para visualizar o preview.</div>
+                        {% else %}
+                            <span id="fotoPerfilPreviewWrapper" class="avatar-hover-preview d-none">
+                                <img id="fotoPerfilPreview" src="" alt="Pré-visualização da foto de perfil" class="img-fluid img-circle elevation-2 profile-photo-preview avatar-hover-preview__thumb">
+                                <span class="avatar-hover-preview__zoom">
+                                    <img id="fotoPerfilPreviewZoom" src="" alt="Foto ampliada para preview">
+                                </span>
+                            </span>
+                            <div id="fotoPerfilPreviewPlaceholder" class="text-muted small mt-2">Selecione uma imagem para visualizar o preview.</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mb-0">
+                        <label for="{{ form.foto_perfil.id_for_label }}">{{ form.foto_perfil.label }}{% if form.foto_perfil.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                        <div class="profile-photo-upload-group">
+                            {{ form.foto_perfil }}
+                            <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <button type="button" id="fotoPerfilSelectBtn" class="btn btn-outline-secondary">Selecionar foto</button>
+                                </div>
+                                <input type="text" id="fotoPerfilNomeArquivo" class="form-control" value="Nenhum arquivo selecionado" readonly>
+                                <div class="input-group-append">
+                                    <button type="button" id="fotoPerfilUploadBtn" class="btn btn-outline-primary" name="action" value="update_photo">Enviar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <small id="fotoPerfilArquivoAtual" class="form-text text-muted{% if is_create or not perfil_obj.foto_perfil %} d-none{% endif %}">
+                            Arquivo atual: {% if not is_create and perfil_obj.foto_perfil %}{{ perfil_obj.foto_perfil.name }}{% endif %}
+                        </small>
+                        {% if is_create %}
+                            <small class="form-text text-muted">Ao clicar em Enviar, o sistema tentará salvar todo o cadastro do usuário.</small>
+                        {% endif %}
+                        <div id="fotoPerfilFeedback" class="d-none mt-2"></div>
+                        {% if form.foto_perfil.errors %}<div class="text-danger small mt-1">{{ form.foto_perfil.errors|join:", " }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <button type="submit" form="usuarioForm" class="btn btn-sm btn-primary btn-block qa-btn qa-btn-save mb-2">
+                        <i class="fas fa-save mr-1"></i>Salvar usuário
+                    </button>
+                    {% if perms.auth.view_user %}
+                        <a href="{% url 'usuarios:usuario-dashboard' %}" class="btn btn-sm btn-block btn-outline-primary qa-btn qa-btn-panel mb-2">
+                            <i class="fas fa-chart-line mr-1"></i>Voltar para o painel de usuários
+                        </a>
+                    {% endif %}
+                    <button type="button" id="btnLimparCamposUsuario" class="btn btn-sm btn-block btn-outline-warning qa-btn qa-btn-clear mb-2">
+                        <i class="fas fa-eraser mr-1"></i>Limpar campos
+                    </button>
+                    <a href="{% url 'usuarios:usuario-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list mb-2">
+                        <i class="fas fa-list mr-1"></i>Voltar para lista de usuários
+                    </a>
+                    {% if not is_create and user_obj and perms.auth.view_user %}
+                        <a href="{% url 'usuarios:usuario-detail' user_obj.pk %}" class="btn btn-sm btn-block btn-outline-info qa-btn qa-btn-detail mb-2">
+                            <i class="fas fa-eye mr-1"></i>Ver detalhes do usuário
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.add_user and not is_create %}
+                        <a href="{% url 'usuarios:usuario-create' %}" class="btn btn-sm btn-block btn-success qa-btn qa-btn-new">
+                            <i class="fas fa-plus mr-1"></i>Novo usuário
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-6">
+                            {% for item in resumo_institucional_items|slice:":4" %}
+                                <p class="mb-2 d-flex justify-content-between align-items-center">
+                                    <span><strong>{{ item.label }}:</strong></span>
+                                    {% if item.rows %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-xs {{ item.button_class }} js-usuarios-summary-trigger"
+                                            data-modal-id="{{ item.modal_id }}"
+                                            data-toggle="tooltip"
+                                            title="{{ item.trigger_title }}"
+                                            aria-label="{{ item.trigger_title }}"
+                                        >
+                                            {{ item.total }}
+                                        </button>
+                                    {% else %}
+                                        <span class="badge badge-secondary">0</span>
+                                    {% endif %}
+                                </p>
+                            {% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            {% for item in resumo_institucional_items|slice:"4:" %}
+                                <p class="mb-2 d-flex justify-content-between align-items-center">
+                                    <span><strong>{{ item.label }}:</strong></span>
+                                    {% if item.rows %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-xs {{ item.button_class }} js-usuarios-summary-trigger"
+                                            data-modal-id="{{ item.modal_id }}"
+                                            data-toggle="tooltip"
+                                            title="{{ item.trigger_title }}"
+                                            aria-label="{{ item.trigger_title }}"
+                                        >
+                                            {{ item.total }}
+                                        </button>
+                                    {% else %}
+                                        <span class="badge badge-secondary">0</span>
+                                    {% endif %}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Mantenha as informações funcionais e de vínculo sempre atualizadas para garantir integridade cadastral e rastreabilidade institucional.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Preencha matrícula, login e contatos corporativos com atenção para evitar inconsistências de identidade.</span></li>
+                        <li><i class="fas fa-check"></i><span>Valide cargo, unidade e status de atividade antes de salvar para manter aderência ao modelo organizacional.</span></li>
+                        <li><i class="fas fa-check"></i><span>No primeiro acesso, o usuário entra com senha provisória igual ao login do sistema e deve definir uma nova senha.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit" id="card-usuarios-form-auditoria" data-page-size="3">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm p-0">
+                    <div class="p-3 pb-0">
+                        <p class="text-muted small mb-2">
+                            <strong>{{ auditoria_usuarios_usuario_titulo }}</strong> (ordem decrescente de data).
+                        </p>
+                    </div>
+                    {% if auditoria_usuarios_usuario_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes completos do cadastro de usuário">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 120px;">Login</th>
+                                    <th>Nome completo</th>
+                                    <th style="width: 200px;">E-mail corporativo</th>
+                                    <th style="width: 110px;">Situação</th>
+                                    <th style="width: 150px;">{{ auditoria_usuarios_usuario_data_label }}</th>
+                                    <th style="width: 85px;">Ação</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for row in auditoria_usuarios_usuario_rows %}
+                                    <tr class="js-usuarios-form-auditoria-row js-list-row-modal-trigger" {% if row.detail_url %}data-detail-url="{{ row.detail_url }}"{% endif %} data-row-modal-payload-b64="{{ row.row_modal_payload_b64 }}">
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if row.detail_url %}
+                                                <a href="{{ row.detail_url }}">{{ row.login }}</a>
+                                            {% else %}
+                                                {{ row.login }}
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ row.nome }}</td>
+                                        <td>{{ row.email }}</td>
+                                        <td><span class="badge badge-{{ row.situacao_badge }}">{{ row.situacao }}</span></td>
+                                        <td>{{ row.evento_em|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            {% if row.detail_url %}
+                                                <a
+                                                    href="{{ row.detail_url }}"
+                                                    class="btn btn-xs btn-outline-primary"
+                                                    data-toggle="tooltip"
+                                                    title="Ver detalhes do usuário"
+                                                    aria-label="Ver detalhes do usuário"
+                                                >
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            {% else %}
+                                                --
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                            <small class="text-muted mb-2 mb-md-0 js-usuarios-form-auditoria-summary">
+                                Exibindo {% if auditoria_usuarios_usuario_rows|length > 0 %}1{% else %}0{% endif %} a {% if auditoria_usuarios_usuario_rows|length > 3 %}3{% else %}{{ auditoria_usuarios_usuario_rows|length }}{% endif %} de {{ auditoria_usuarios_usuario_rows|length }} registros
+                            </small>
+                            <div class="d-flex flex-wrap align-items-center ml-md-auto js-usuarios-form-auditoria-pager">
+                                <nav aria-label="Paginação da auditoria de usuários" class="mb-2 mb-md-0 mr-md-2">
+                                    <ul class="pagination pagination-sm m-0 js-usuarios-form-auditoria-pagination">
+                                        <li class="page-item js-usuarios-form-auditoria-item-first"><button type="button" class="page-link js-usuarios-form-auditoria-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                        <li class="page-item js-usuarios-form-auditoria-item-prev"><button type="button" class="page-link js-usuarios-form-auditoria-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                        <li class="page-item js-usuarios-form-auditoria-item-next"><button type="button" class="page-link js-usuarios-form-auditoria-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                        <li class="page-item js-usuarios-form-auditoria-item-last"><button type="button" class="page-link js-usuarios-form-auditoria-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                                    </ul>
+                                </nav>
+                                <div class="input-group input-group-sm unidade-modal-page-input-group">
+                                    <input type="number" class="form-control js-usuarios-form-auditoria-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                                    <div class="input-group-append">
+                                        <button type="button" class="btn btn-outline-primary js-usuarios-form-auditoria-go" title="Ir para a página informada">Ir</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="px-3 pb-3 text-muted small">{{ auditoria_usuarios_usuario_empty_message }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for item in resumo_institucional_items %}
+        <div
+        class="modal fade workflow-modal-template group-detail-modal js-usuarios-summary-modal"
+            id="{{ item.modal_id }}"
+            data-page-size="5"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="{{ item.modal_id }}Label"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="{{ item.modal_id }}Label">{{ item.modal_title }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-0">
+                        {% if item.rows %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0 group-detail-modal-table js-list-row-modal-table" data-row-modal-title="Detalhes completos do registro selecionado">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 56px;">#</th>
+                                        <th style="width: 130px;">Código</th>
+                                        <th>Nome / descrição</th>
+                                        <th style="width: 260px;">Complemento</th>
+                                        <th style="width: 100px;">Situação</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for row in item.rows %}
+                                        <tr class="js-usuarios-summary-row js-list-row-modal-trigger" {% if row.detail_url %}data-detail-url="{{ row.detail_url }}"{% endif %} data-row-modal-payload-b64="{{ row.row_modal_payload_b64 }}">
+                                            <td class="text-muted">{{ forloop.counter }}</td>
+                                            <td>
+                                                {% if row.detail_url %}
+                                                    <a href="{{ row.detail_url }}">{{ row.code }}</a>
+                                                {% else %}
+                                                    {{ row.code }}
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ row.name }}</td>
+                                            <td>{{ row.complemento }}</td>
+                                            <td><span class="badge badge-{{ row.situacao_badge }}">{{ row.situacao }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="p-3 text-muted">{{ item.modal_empty_message }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                            Exibindo {% if item.rows|length > 0 %}1{% else %}0{% endif %} a {% if item.rows|length > 5 %}5{% else %}{{ item.rows|length }}{% endif %} de {{ item.rows|length }} registros
+                        </small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto js-usuarios-summary-pager">
+                            <nav aria-label="Paginação de {{ item.modal_title|lower }}" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                    <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                    <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                    <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                    <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm unidade-modal-page-input-group">
+                                <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/telefone-mask.js' %}"></script>
+    <script>
+        (function () {
+            const usernameInput = document.getElementById("id_username");
+            const loginAdInput = document.getElementById("id_login_ad");
+            if (!usernameInput || !loginAdInput) return;
+
+            const syncUsername = function () {
+                usernameInput.value = (loginAdInput.value || "").trim();
+            };
+
+            loginAdInput.addEventListener("input", syncUsername);
+            loginAdInput.addEventListener("change", syncUsername);
+            syncUsername();
+        })();
+
+        (function () {
+            const formEl = document.getElementById("usuarioForm");
+            const fileInput = document.getElementById("id_foto_perfil");
+            const selectBtn = document.getElementById("fotoPerfilSelectBtn");
+            const uploadBtn = document.getElementById("fotoPerfilUploadBtn");
+            const clearFormBtn = document.getElementById("btnLimparCamposUsuario");
+            const fileNameInput = document.getElementById("fotoPerfilNomeArquivo");
+            const previewWrapper = document.getElementById("fotoPerfilPreviewWrapper");
+            const previewImage = document.getElementById("fotoPerfilPreview");
+            const previewZoomImage = document.getElementById("fotoPerfilPreviewZoom");
+            const previewPlaceholder = document.getElementById("fotoPerfilPreviewPlaceholder");
+            const feedbackBox = document.getElementById("fotoPerfilFeedback");
+            const arquivoAtual = document.getElementById("fotoPerfilArquivoAtual");
+            if (
+                !formEl
+                || !fileInput
+                || !selectBtn
+                || !uploadBtn
+                || !fileNameInput
+                || !previewWrapper
+                || !previewImage
+                || !previewZoomImage
+                || !previewPlaceholder
+                || !feedbackBox
+                || !arquivoAtual
+            ) return;
+
+            let persistedSrc = previewImage.getAttribute("src") || "";
+            let currentObjectUrl = null;
+            const uploadUrl = formEl.getAttribute("action");
+            const isCreateMode = formEl.getAttribute("data-is-create") === "1";
+            const clearCheckbox = formEl.querySelector("input[name='foto_perfil-clear']");
+            const editedUserId = "{{ user_obj.pk|default:'' }}";
+            const loggedUserId = "{{ request.user.pk|default:'' }}";
+            const shouldSyncSidebar = Boolean(editedUserId) && editedUserId === loggedUserId;
+            const sidebarAvatarWrapper = document.getElementById("sidebarAvatarWrapper");
+            const sidebarAvatarThumb = document.getElementById("sidebarAvatarThumb");
+            const sidebarAvatarZoom = document.getElementById("sidebarAvatarZoom");
+            const sidebarAvatarFallback = document.getElementById("sidebarAvatarFallback");
+
+            const withCacheBuster = function (url) {
+                if (!url) return url;
+                const separator = url.includes("?") ? "&" : "?";
+                return url + separator + "v=" + Date.now();
+            };
+
+            const showFeedback = function (message, level) {
+                feedbackBox.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
+                feedbackBox.classList.add("alert", "py-2", "mb-0", "alert-" + level);
+                feedbackBox.textContent = message;
+            };
+
+            const resetFileName = function () {
+                fileNameInput.value = "Nenhum arquivo selecionado";
+            };
+
+            const showPreview = function (src) {
+                previewImage.setAttribute("src", src);
+                previewZoomImage.setAttribute("src", src);
+                previewWrapper.classList.remove("d-none");
+                previewPlaceholder.classList.add("d-none");
+            };
+
+            const hidePreview = function () {
+                previewWrapper.classList.add("d-none");
+                previewImage.setAttribute("src", "");
+                previewZoomImage.setAttribute("src", "");
+                previewPlaceholder.classList.remove("d-none");
+            };
+
+            selectBtn.addEventListener("click", function () {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener("change", function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (file) {
+                    if (currentObjectUrl) {
+                        URL.revokeObjectURL(currentObjectUrl);
+                    }
+                    currentObjectUrl = URL.createObjectURL(file);
+                    showPreview(currentObjectUrl);
+                    fileNameInput.value = file.name;
+                    if (clearCheckbox) {
+                        clearCheckbox.checked = false;
+                    }
+                    return;
+                }
+                if (currentObjectUrl) {
+                    URL.revokeObjectURL(currentObjectUrl);
+                    currentObjectUrl = null;
+                }
+                if (persistedSrc) {
+                    showPreview(persistedSrc);
+                } else {
+                    hidePreview();
+                }
+                resetFileName();
+            });
+
+            uploadBtn.addEventListener("click", async function () {
+                const csrfInput = formEl.querySelector("input[name='csrfmiddlewaretoken']");
+                if (!csrfInput) {
+                    showFeedback("Não foi possível validar o envio da foto.", "danger");
+                    return;
+                }
+
+                if (isCreateMode) {
+                    if (!fileInput.files || !fileInput.files[0]) {
+                        showFeedback("Selecione uma foto antes de enviar o cadastro.", "warning");
+                        return;
+                    }
+
+                    uploadBtn.disabled = true;
+                    uploadBtn.textContent = "Salvando...";
+
+                    try {
+                        const response = await fetch(uploadUrl, {
+                            method: "POST",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest",
+                                "Accept": "application/json",
+                            },
+                            credentials: "same-origin",
+                            body: new FormData(formEl),
+                        });
+
+                        const contentType = response.headers.get("content-type") || "";
+                        let data = null;
+                        if (contentType.includes("application/json")) {
+                            data = await response.json();
+                        } else {
+                            await response.text();
+                            const genericMessage = response.status === 403
+                                ? "Sessão expirada ou acesso negado. Atualize a página e tente novamente."
+                                : "Resposta inválida do servidor ao salvar o cadastro.";
+                            throw new Error(genericMessage + " (HTTP " + response.status + ")");
+                        }
+
+                        if (!response.ok || !data.ok) {
+                            throw new Error(data.message || "Não foi possível salvar o usuário.");
+                        }
+
+                        showFeedback(data.message || "Usuário criado com sucesso.", "success");
+                        if (data.redirect_url) {
+                            window.location.href = data.redirect_url;
+                            return;
+                        }
+                    } catch (error) {
+                        showFeedback(error.message || "Erro ao salvar o cadastro.", "danger");
+                    } finally {
+                        uploadBtn.disabled = false;
+                        uploadBtn.textContent = "Enviar";
+                    }
+                    return;
+                }
+
+                const file = fileInput.files && fileInput.files[0];
+                const clearRequested = clearCheckbox && clearCheckbox.checked;
+                if (!file && !clearRequested) {
+                    showFeedback("Selecione uma foto para enviar ou marque Limpar.", "warning");
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append("csrfmiddlewaretoken", csrfInput.value);
+                formData.append("action", "update_photo");
+                if (file) {
+                    formData.append("foto_perfil", file);
+                }
+                if (clearRequested) {
+                    formData.append("foto_perfil-clear", "on");
+                }
+
+                uploadBtn.disabled = true;
+                uploadBtn.textContent = "Enviando...";
+
+                try {
+                    const response = await fetch(uploadUrl, {
+                        method: "POST",
+                        headers: {
+                            "X-Requested-With": "XMLHttpRequest",
+                            "Accept": "application/json",
+                        },
+                        credentials: "same-origin",
+                        body: formData,
+                    });
+
+                    const contentType = response.headers.get("content-type") || "";
+                    let data = null;
+                    if (contentType.includes("application/json")) {
+                        data = await response.json();
+                    } else {
+                        await response.text();
+                        const genericMessage = response.status === 403
+                            ? "Sessão expirada ou acesso negado. Atualize a página e tente novamente."
+                            : "Resposta inválida do servidor ao enviar a foto.";
+                        throw new Error(genericMessage + " (HTTP " + response.status + ")");
+                    }
+
+                    if (!response.ok || !data.ok) {
+                        throw new Error(data.message || "Não foi possível atualizar a foto.");
+                    }
+
+                    persistedSrc = data.foto_url || "";
+                    if (persistedSrc) {
+                        const displaySrc = withCacheBuster(persistedSrc);
+                        showPreview(displaySrc);
+                        if (shouldSyncSidebar && sidebarAvatarWrapper && sidebarAvatarThumb && sidebarAvatarZoom) {
+                            sidebarAvatarThumb.setAttribute("src", displaySrc);
+                            sidebarAvatarZoom.setAttribute("src", displaySrc);
+                            sidebarAvatarWrapper.classList.remove("d-none");
+                            if (sidebarAvatarFallback) {
+                                sidebarAvatarFallback.classList.add("d-none");
+                            }
+                        }
+                    } else {
+                        hidePreview();
+                        if (shouldSyncSidebar && sidebarAvatarWrapper && sidebarAvatarThumb && sidebarAvatarZoom) {
+                            sidebarAvatarWrapper.classList.add("d-none");
+                            sidebarAvatarThumb.setAttribute("src", "");
+                            sidebarAvatarZoom.setAttribute("src", "");
+                            if (sidebarAvatarFallback) {
+                                sidebarAvatarFallback.classList.remove("d-none");
+                            }
+                        }
+                    }
+                    if (data.filename) {
+                        arquivoAtual.textContent = "Arquivo atual: " + data.filename;
+                        arquivoAtual.classList.remove("d-none");
+                    } else {
+                        arquivoAtual.textContent = "Arquivo atual:";
+                        arquivoAtual.classList.add("d-none");
+                    }
+                    showFeedback(data.message || "Foto de perfil atualizada com sucesso.", "success");
+
+                    fileInput.value = "";
+                    resetFileName();
+                    if (clearCheckbox) {
+                        clearCheckbox.checked = false;
+                    }
+
+                    if (currentObjectUrl) {
+                        URL.revokeObjectURL(currentObjectUrl);
+                        currentObjectUrl = null;
+                    }
+                } catch (error) {
+                    showFeedback(error.message || "Erro ao enviar foto.", "danger");
+                } finally {
+                    uploadBtn.disabled = false;
+                    uploadBtn.textContent = "Enviar";
+                }
+            });
+
+            if (clearFormBtn) {
+                clearFormBtn.addEventListener("click", function () {
+                    formEl.reset();
+
+                    if (currentObjectUrl) {
+                        URL.revokeObjectURL(currentObjectUrl);
+                        currentObjectUrl = null;
+                    }
+
+                    const loginAdInput = document.getElementById("id_login_ad");
+                    const usernameInput = document.getElementById("id_username");
+                    if (usernameInput && loginAdInput) {
+                        usernameInput.value = (loginAdInput.value || "").trim();
+                    }
+
+                    if (persistedSrc) {
+                        showPreview(persistedSrc);
+                    } else {
+                        hidePreview();
+                    }
+
+                    if (fileInput) {
+                        fileInput.value = "";
+                    }
+                    resetFileName();
+
+                    if (clearCheckbox) {
+                        clearCheckbox.checked = false;
+                    }
+
+                    feedbackBox.classList.add("d-none");
+                    feedbackBox.classList.remove("alert", "alert-success", "alert-danger", "alert-warning", "alert-info");
+                    feedbackBox.textContent = "";
+
+                    if (window.jQuery) {
+                        window.jQuery(formEl).find("select").each(function () {
+                            window.jQuery(this).trigger("change");
+                        });
+                    }
+                });
+            }
+        })();
+
+        (function () {
+            const triggers = document.querySelectorAll(".js-usuarios-summary-trigger");
+            if (!triggers.length || !window.jQuery) return;
+
+            triggers.forEach((trigger) => {
+                const modalId = trigger.getAttribute("data-modal-id");
+                if (!modalId) return;
+                const modalEl = document.getElementById(modalId);
+                if (!modalEl) return;
+
+                const pageRows = Array.from(modalEl.querySelectorAll(".js-usuarios-summary-row"));
+                const pagerEl = modalEl.querySelector(".js-usuarios-summary-pager");
+                const paginationEl = modalEl.querySelector(".js-modal-pagination");
+                const firstItem = modalEl.querySelector(".js-page-item-first");
+                const prevItem = modalEl.querySelector(".js-page-item-prev");
+                const nextItem = modalEl.querySelector(".js-page-item-next");
+                const lastItem = modalEl.querySelector(".js-page-item-last");
+                const firstBtn = modalEl.querySelector(".js-page-first");
+                const prevBtn = modalEl.querySelector(".js-page-prev");
+                const nextBtn = modalEl.querySelector(".js-page-next");
+                const lastBtn = modalEl.querySelector(".js-page-last");
+                const goBtn = modalEl.querySelector(".js-page-go");
+                const pageInput = modalEl.querySelector(".js-page-input");
+                const pageSummary = modalEl.querySelector(".js-page-summary");
+                const pageSize = parseInt(modalEl.getAttribute("data-page-size") || "5", 10);
+                const totalRows = pageRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const updateTooltip = function (element, text) {
+                    if (!element) return;
+                    element.setAttribute("title", text);
+                    element.setAttribute("aria-label", text);
+                    if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                        window.SGPUIStandards.refreshTooltips(element);
+                    }
+                };
+
+                const renderPageNumbers = function () {
+                    if (!paginationEl || !nextItem) return;
+                    paginationEl.querySelectorAll(".js-page-item-number").forEach((el) => el.remove());
+                    const start = Math.max(1, currentPage - 2);
+                    const end = Math.min(totalPages, currentPage + 2);
+                    for (let page = start; page <= end; page += 1) {
+                        const li = document.createElement("li");
+                        li.className = "page-item js-page-item-number" + (page === currentPage ? " active" : "");
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "page-link js-page-number";
+                        btn.textContent = String(page);
+                        btn.setAttribute("data-page", String(page));
+                        btn.setAttribute("data-toggle", "tooltip");
+                        updateTooltip(btn, "Ir para a página " + page);
+                        btn.addEventListener("click", function () {
+                            currentPage = page;
+                            renderPage();
+                        });
+                        li.appendChild(btn);
+                        paginationEl.insertBefore(li, nextItem);
+                    }
+                };
+
+                const renderPage = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    pageRows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    const visibleStart = totalRows ? start + 1 : 0;
+                    const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                    if (pageSummary) {
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                    if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                    if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                    if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                    if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                    if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                    if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                    renderPageNumbers();
+                };
+
+                if (pagerEl && pageRows.length <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; renderPage(); });
+                if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderPage(); });
+                if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); renderPage(); });
+                if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; renderPage(); });
+
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        renderPage();
+                    });
+                    pageInput.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            goBtn.click();
+                        }
+                    });
+                }
+
+                const openModal = function () {
+                    const $modal = window.jQuery(modalEl);
+                    if ($modal.hasClass("show")) return;
+                    $modal.modal("show");
+                };
+
+                window.jQuery(modalEl).on("shown.bs.modal", function () {
+                    currentPage = 1;
+                    renderPage();
+                });
+
+                renderPage();
+                trigger.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    openModal();
+                });
+            });
+        })();
+
+        (function () {
+            const cardEl = document.getElementById("card-usuarios-form-auditoria");
+            if (!cardEl || !window.jQuery) return;
+
+            const rows = Array.from(cardEl.querySelectorAll(".js-usuarios-form-auditoria-row"));
+            const summaryEl = cardEl.querySelector(".js-usuarios-form-auditoria-summary");
+            const pagerEl = cardEl.querySelector(".js-usuarios-form-auditoria-pager");
+            const paginationEl = cardEl.querySelector(".js-usuarios-form-auditoria-pagination");
+            const firstItem = cardEl.querySelector(".js-usuarios-form-auditoria-item-first");
+            const prevItem = cardEl.querySelector(".js-usuarios-form-auditoria-item-prev");
+            const nextItem = cardEl.querySelector(".js-usuarios-form-auditoria-item-next");
+            const lastItem = cardEl.querySelector(".js-usuarios-form-auditoria-item-last");
+            const firstBtn = cardEl.querySelector(".js-usuarios-form-auditoria-first");
+            const prevBtn = cardEl.querySelector(".js-usuarios-form-auditoria-prev");
+            const nextBtn = cardEl.querySelector(".js-usuarios-form-auditoria-next");
+            const lastBtn = cardEl.querySelector(".js-usuarios-form-auditoria-last");
+            const goBtn = cardEl.querySelector(".js-usuarios-form-auditoria-go");
+            const pageInput = cardEl.querySelector(".js-usuarios-form-auditoria-input");
+            const pageSize = parseInt(cardEl.getAttribute("data-page-size") || "3", 10);
+            const totalRows = rows.length;
+            const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+            let currentPage = 1;
+
+            const updateTooltip = function (element, text) {
+                if (!element) return;
+                element.setAttribute("title", text);
+                element.setAttribute("aria-label", text);
+                if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                    window.SGPUIStandards.refreshTooltips(element);
+                }
+            };
+
+            const renderPageNumbers = function () {
+                if (!paginationEl || !nextItem) return;
+                paginationEl.querySelectorAll(".js-usuarios-form-auditoria-item-number").forEach((el) => el.remove());
+                const start = Math.max(1, currentPage - 2);
+                const end = Math.min(totalPages, currentPage + 2);
+
+                for (let page = start; page <= end; page += 1) {
+                    const li = document.createElement("li");
+                    li.className = "page-item js-usuarios-form-auditoria-item-number" + (page === currentPage ? " active" : "");
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "page-link js-usuarios-form-auditoria-number";
+                    btn.textContent = String(page);
+                    btn.setAttribute("data-page", String(page));
+                    btn.setAttribute("data-toggle", "tooltip");
+                    updateTooltip(btn, "Ir para a página " + page);
+                    btn.addEventListener("click", function () {
+                        currentPage = page;
+                        renderPage();
+                    });
+                    li.appendChild(btn);
+                    paginationEl.insertBefore(li, nextItem);
+                }
+            };
+
+            const renderPage = function () {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                rows.forEach((row, index) => {
+                    row.style.display = index >= start && index < end ? "" : "none";
+                });
+                const visibleStart = totalRows ? start + 1 : 0;
+                const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                if (summaryEl) {
+                    summaryEl.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                }
+                if (pageInput) {
+                    pageInput.value = String(currentPage);
+                    pageInput.max = String(totalPages);
+                }
+                if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                renderPageNumbers();
+            };
+
+            if (pagerEl && totalRows <= pageSize) {
+                pagerEl.classList.add("d-none");
+            }
+
+            if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; renderPage(); });
+            if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderPage(); });
+            if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); renderPage(); });
+            if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; renderPage(); });
+
+            if (goBtn && pageInput) {
+                goBtn.addEventListener("click", function () {
+                    const value = parseInt(pageInput.value || "1", 10);
+                    if (Number.isNaN(value)) return;
+                    currentPage = Math.min(totalPages, Math.max(1, value));
+                    renderPage();
+                });
+                pageInput.addEventListener("keydown", function (event) {
+                    if (event.key === "Enter") {
+                        event.preventDefault();
+                        goBtn.click();
+                    }
+                });
+            }
+
+            renderPage();
+        })();
+
+        if (window.SGPTelefoneMask) {
+            window.SGPTelefoneMask.bind();
+        }
+    </script>
+{% endblock %}
+

@@ -1,0 +1,13 @@
+{% extends "errors/error_base.html" %}
+
+{% block title %}500 | Erro interno do servidor{% endblock %}
+{% block error_code %}500{% endblock %}
+{% block code_color %}danger{% endblock %}
+{% block icon_class %}fa-bug{% endblock %}
+{% block icon_color %}danger{% endblock %}
+{% block heading %}Erro interno do servidor{% endblock %}
+{% block message %}
+Ocorreu um erro inesperado durante o processamento da sua solicitação.
+Nossa equipe técnica foi notificada para análise.
+{% endblock %}
+

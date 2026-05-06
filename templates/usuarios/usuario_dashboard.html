@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Painel de Usuários | Cadastro{% endblock %}
+{% block breadcrumbs %}Usuários / Painel{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuario_list %}
+            <a href="{% url 'usuarios:usuario-list' %}">Usuários</a>
+        {% else %}
+            Usuários
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Painel</li>
+{% endblock %}
+{% block hero_title %}Painel de Usuários{% endblock %}
+{% block hero_subtitle %}Indicadores institucionais para acompanhamento da base corporativa de usuários.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        {% for card in dashboard_top_cards %}
+            <div class="col-lg-2 col-md-4 col-6">
+                {% if card.total > 0 %}
+                <a href="{{ card.link }}" class="small-box {{ card.bg_class }} text-white text-decoration-none">
+                {% else %}
+                <div class="small-box {{ card.bg_class }} text-white text-decoration-none">
+                {% endif %}
+                    <div class="inner">
+                        <h3>{{ card.total }}</h3>
+                        <p>{{ card.label }}</p>
+                    </div>
+                    <div class="icon"><i class="fas {{ card.icon }}"></i></div>
+                    <div class="small-box-footer">{% if card.total > 0 %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+                {% if card.total > 0 %}
+                </a>
+                {% else %}
+                </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Usuários por perfil
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Perfil</th>
+                            <th style="width: 140px;">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in usuarios_por_perfil_rows %}
+                            <tr class="{% if item.total > 0 %}js-usuarios-perfil-row-click{% endif %}" {% if item.total > 0 %}data-list-url="{{ item.list_url }}"{% endif %}>
+                                <td>{{ item.label }}</td>
+                                <td>{{ item.total }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted py-4">Sem dados consolidados.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-business-time mr-1"></i>Indicadores institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    {% for item in dashboard_indicator_items %}
+                        <p class="{% if forloop.last %}mb-0{% else %}mb-2{% endif %} d-flex justify-content-between align-items-center">
+                            <span><strong>{{ item.label }}:</strong></span>
+                            {% if item.rows %}
+                                <button
+                                    type="button"
+                                    class="btn btn-xs {{ item.button_class }} js-usuarios-indicadores-trigger"
+                                    data-modal-id="{{ item.modal_id }}"
+                                    data-toggle="tooltip"
+                                    title="{{ item.trigger_title }}"
+                                    aria-label="{{ item.trigger_title }}"
+                                >
+                                    {{ item.total }}
+                                </button>
+                            {% else %}
+                                <span class="badge badge-secondary">0</span>
+                            {% endif %}
+                        </p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for item in dashboard_indicator_items %}
+    <div class="modal fade workflow-modal-template group-detail-modal js-usuarios-indicadores-modal" id="{{ item.modal_id }}" data-page-size="5" tabindex="-1" role="dialog" aria-labelledby="{{ item.modal_id }}Label" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="{{ item.modal_id }}Label">{{ item.modal_title }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-0">
+                        {% if item.rows %}
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover mb-0 group-detail-modal-table js-list-row-modal-table" data-row-modal-title="Detalhes completos do usuário">
+                                    <thead>
+                                    <tr>
+                                        <th style="width: 56px;">#</th>
+                                        <th style="width: 160px;">Login</th>
+                                        <th>Nome completo</th>
+                                        <th style="width: 260px;">Vínculo</th>
+                                        <th style="width: 100px;">Situação</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for row in item.rows %}
+                                        <tr class="js-usuarios-indicadores-row js-list-row-modal-trigger" {% if row.detail_url %}data-detail-url="{{ row.detail_url }}"{% endif %} data-row-modal-payload-url="{{ row.row_modal_payload_url }}">
+                                            <td class="text-muted">{{ forloop.counter }}</td>
+                                            <td>{% if row.detail_url %}<a href="{{ row.detail_url }}">{{ row.code }}</a>{% else %}{{ row.code }}{% endif %}</td>
+                                            <td>{{ row.name }}</td>
+                                            <td>{{ row.complemento }}</td>
+                                            <td><span class="badge badge-{{ row.situacao_badge }}">{{ row.situacao }}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <div class="p-3 text-muted">{{ item.modal_empty_message }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                            Exibindo {% if item.rows|length > 0 %}1{% else %}0{% endif %} a {% if item.rows|length > 5 %}5{% else %}{{ item.rows|length }}{% endif %} de {{ item.rows|length }} registros
+                        </small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto js-usuarios-indicadores-pager">
+                            <nav aria-label="Paginação de {{ item.modal_title|lower }}" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                    <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                    <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                    <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                    <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm unidade-modal-page-input-group">
+                                <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <div class="card card-outline card-identity-guidance">
+        <div class="card-header">
+            <h3 class="card-title mb-0">
+                <i class="fas fa-user-clock mr-1"></i>Cadastros mais recentes
+            </h3>
+            <div class="card-tools">
+                <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                    <i class="fas fa-minus"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes completos do usuário">
+                <thead>
+                <tr>
+                    <th style="width: 70px;">#</th>
+                    <th style="width: 160px;">Login</th>
+                    <th>Nome completo</th>
+                    <th style="width: 280px;">Vínculo</th>
+                    <th style="width: 150px;">Cadastrado em</th>
+                    <th style="width: 100px;">Situação</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in cadastros_recentes_rows %}
+                    <tr class="js-list-row-modal-trigger" {% if row.detail_url %}data-detail-url="{{ row.detail_url }}"{% endif %} data-row-modal-payload-url="{{ row.row_modal_payload_url }}">
+                        <td class="text-muted">{{ forloop.counter }}</td>
+                        <td>{% if row.detail_url %}<a href="{{ row.detail_url }}">{{ row.login }}</a>{% else %}{{ row.login }}{% endif %}</td>
+                        <td>{{ row.nome }}</td>
+                        <td>{{ row.vinculo }}</td>
+                        <td>{{ row.data_cadastro|date:"d/m/Y H:i" }}</td>
+                        <td><span class="badge badge-{{ row.situacao_badge }}">{{ row.situacao }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">Não há cadastros recentes para exibir.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const rows = document.querySelectorAll(".js-usuarios-perfil-row-click");
+            rows.forEach((row) => {
+                row.style.cursor = "pointer";
+                row.addEventListener("click", function (event) {
+                    const target = event.target;
+                    if (target && target.closest("a, button, input, select, textarea, label")) return;
+                    const listUrl = row.getAttribute("data-list-url");
+                    if (listUrl) {
+                        window.location.href = listUrl;
+                    }
+                });
+            });
+        })();
+
+        (function () {
+            const triggers = document.querySelectorAll(".js-usuarios-indicadores-trigger");
+            if (!triggers.length || !window.jQuery) return;
+
+            triggers.forEach((trigger) => {
+                const modalId = trigger.getAttribute("data-modal-id");
+                if (!modalId) return;
+                const modalEl = document.getElementById(modalId);
+                if (!modalEl) return;
+                const pageRows = Array.from(modalEl.querySelectorAll(".js-usuarios-indicadores-row"));
+                const pagerEl = modalEl.querySelector(".js-usuarios-indicadores-pager");
+                const pageSummary = modalEl.querySelector(".js-page-summary");
+                const pageSize = parseInt(modalEl.getAttribute("data-page-size") || "5", 10);
+                const totalRows = pageRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const updateRows = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    pageRows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    if (pageSummary) {
+                        const visibleStart = totalRows ? start + 1 : 0;
+                        const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                };
+
+                const firstBtn = modalEl.querySelector(".js-page-first");
+                const prevBtn = modalEl.querySelector(".js-page-prev");
+                const nextBtn = modalEl.querySelector(".js-page-next");
+                const lastBtn = modalEl.querySelector(".js-page-last");
+                const goBtn = modalEl.querySelector(".js-page-go");
+                const pageInput = modalEl.querySelector(".js-page-input");
+
+                if (pagerEl && pageRows.length <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; updateRows(); });
+                if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); updateRows(); });
+                if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); updateRows(); });
+                if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; updateRows(); });
+
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        updateRows();
+                    });
+                }
+
+                window.jQuery(modalEl).on("shown.bs.modal", function () {
+                    currentPage = 1;
+                    updateRows();
+                });
+
+                trigger.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    window.jQuery(modalEl).modal("show");
+                });
+
+                updateRows();
+            });
+        })();
+    </script>
+{% endblock %}
+

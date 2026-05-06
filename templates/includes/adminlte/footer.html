@@ -1,0 +1,25 @@
+<footer class="main-footer text-sm d-flex align-items-center justify-content-between flex-wrap">
+    <strong class="mb-1 mb-sm-0">AuxilioSaude</strong>
+    {% if request.user.is_authenticated and session_timeout_seconds %}
+        <div
+            id="sessionTimeoutTimer"
+            class="session-timeout-widget is-collapsed ml-sm-3"
+            data-timeout-seconds="{{ session_timeout_seconds }}"
+            data-login-url="{% url 'login' %}"
+            data-toggle="tooltip"
+            data-trigger="hover focus"
+            data-placement="top"
+            data-container="body"
+            title="Tempo restante até logout por inatividade"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-label="Exibir informação do cronômetro de sessão"
+        >
+            <i class="fas fa-hourglass-half mr-1"></i>
+            <span class="session-timeout-label">Sessão:</span>
+            <span class="session-timeout-value">--:--</span>
+        </div>
+    {% endif %}
+</footer>
+

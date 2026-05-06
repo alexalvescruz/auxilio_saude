@@ -1,0 +1,606 @@
+{% extends "base.html" %}
+
+{% block title %}Execução SGP #{{ execucao.pk }}{% endblock %}
+{% block breadcrumbs %}Usuários / Sincronização SGP / Execução{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{% url 'usuarios:usuario-list' %}">Usuários</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'usuarios:sgp-sync-dashboard' %}">Sincronização SGP</a></li>
+    <li class="breadcrumb-item active">Execução #{{ execucao.pk }}</li>
+{% endblock %}
+{% block hero_title %}Execução #{{ execucao.pk }}{% endblock %}
+{% block hero_subtitle %}Acompanhe logs, contadores e as mudanças aplicadas na sincronização da base SGP.{% endblock %}
+
+{% block content %}
+    {% if is_processing %}
+        <div class="alert alert-info">
+            <i class="fas fa-spinner fa-spin mr-1"></i>Execução em andamento. Esta tela é atualizada automaticamente para acompanhar a automação e o processamento da planilha.
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box bg-success">
+                <div class="inner"><h3>{{ execucao.usuarios_incluidos }}</h3><p>Incluídos</p></div>
+                <div class="icon"><i class="fas fa-user-plus"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box bg-warning">
+                <div class="inner"><h3>{{ execucao.usuarios_atualizados }}</h3><p>Atualizados</p></div>
+                <div class="icon"><i class="fas fa-user-edit"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box bg-danger">
+                <div class="inner"><h3>{{ execucao.usuarios_encerrados }}</h3><p>Encerrados</p></div>
+                <div class="icon"><i class="fas fa-user-slash"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box bg-secondary">
+                <div class="inner"><h3>{{ execucao.usuarios_inalterados }}</h3><p>Inalterados</p></div>
+                <div class="icon"><i class="fas fa-equals"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box bg-dark">
+                <div class="inner"><h3>{{ execucao.erros_encontrados }}</h3><p>Erros</p></div>
+                <div class="icon"><i class="fas fa-exclamation-triangle"></i></div>
+            </div>
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            <div class="small-box {% if execucao.status == 'sucesso' %}bg-primary{% elif execucao.status == 'erro' %}bg-danger{% else %}bg-info{% endif %}">
+                <div class="inner"><h3>{{ execucao.total_linhas_sgp }}</h3><p>Linhas SGP</p></div>
+                <div class="icon"><i class="fas fa-users"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card card-outline card-primary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-clipboard-list mr-1"></i>Resumo da execução</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row text-sm">
+                        <div class="col-md-4"><strong>Status:</strong> {{ execucao.get_status_display }}</div>
+                        <div class="col-md-4"><strong>Origem:</strong> {{ execucao.get_origem_display }}</div>
+                        <div class="col-md-4"><strong>Referência:</strong> {{ execucao.referencia_data|date:"d/m/Y" }}</div>
+                        <div class="col-md-4 mt-2"><strong>Solicitado por:</strong> {{ execucao.solicitado_por_display }}</div>
+                        <div class="col-md-4 mt-2"><strong>Linhas do arquivo:</strong> {{ execucao.total_linhas_arquivo }}</div>
+                        <div class="col-md-4 mt-2"><strong>Linhas SGP:</strong> {{ execucao.total_linhas_sgp }}</div>
+                        <div class="col-md-4 mt-2"><strong>Iniciado em:</strong> {{ execucao.iniciado_em|date:"d/m/Y H:i"|default:"--" }}</div>
+                        <div class="col-md-4 mt-2"><strong>Finalizado em:</strong> {{ execucao.finalizado_em|date:"d/m/Y H:i"|default:"--" }}</div>
+                        <div class="col-md-4 mt-2"><strong>Arquivo:</strong> {{ execucao.metadados.arquivo_nome|default:"--" }}</div>
+                    </div>
+                    {% if execucao.mensagem %}
+                        <hr>
+                        <p class="mb-0"><strong>Mensagem:</strong> {{ execucao.mensagem }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Incluídos</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0" data-sgp-sync-pagination-root data-page-size="5">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Login</th><th>Matrícula</th><th>Nome</th><th>Cargo</th><th>Unidade</th></tr></thead>
+                            <tbody>
+                            {% for item in incluidos %}
+                                <tr data-paged-row>
+                                    <td>{{ item.login_ad|default:"--" }}</td>
+                                    <td>{{ item.matricula|default:"--" }}</td>
+                                    <td>{{ item.nome_completo|default:"--" }}</td>
+                                    <td>{{ item.cargo_nome|default:"--" }}</td>
+                                    <td>{{ item.unidade_nome|default:"--" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr data-empty-row><td colspan="5" class="text-center text-muted py-3">Nenhum usuário incluído.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between py-2 px-3">
+                        <small class="text-muted mb-2 mb-md-0" data-pagination-summary></small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto" data-pagination-pager>
+                            <nav aria-label="Paginação dos incluídos" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0" data-pagination-nav>
+                                    <li class="page-item" data-pagination-item-first>
+                                        <button type="button" class="page-link" data-pagination-first aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-prev>
+                                        <button type="button" class="page-link" data-pagination-prev aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-next>
+                                        <button type="button" class="page-link" data-pagination-next aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-last>
+                                        <button type="button" class="page-link" data-pagination-last aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    class="form-control"
+                                    value="1"
+                                    style="width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center;"
+                                    data-pagination-input
+                                    data-toggle="tooltip"
+                                    title="Informe a página"
+                                    aria-label="Ir para página"
+                                >
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary" data-pagination-go>Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Atualizados</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0" data-sgp-sync-pagination-root data-page-size="5">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Login</th><th>Matrícula</th><th>Nome</th><th>Campos alterados</th><th>Unidade</th></tr></thead>
+                            <tbody>
+                            {% for item in atualizados %}
+                                <tr data-paged-row>
+                                    <td>{{ item.login_ad|default:"--" }}</td>
+                                    <td>{{ item.matricula|default:"--" }}</td>
+                                    <td>{{ item.nome_completo|default:"--" }}</td>
+                                    <td>{{ item.changed_fields|join:", "|default:"--" }}</td>
+                                    <td>{{ item.unidade_nome|default:"--" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr data-empty-row><td colspan="5" class="text-center text-muted py-3">Nenhum usuário atualizado.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between py-2 px-3">
+                        <small class="text-muted mb-2 mb-md-0" data-pagination-summary></small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto" data-pagination-pager>
+                            <nav aria-label="Paginação dos atualizados" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0" data-pagination-nav>
+                                    <li class="page-item" data-pagination-item-first>
+                                        <button type="button" class="page-link" data-pagination-first aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-prev>
+                                        <button type="button" class="page-link" data-pagination-prev aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-next>
+                                        <button type="button" class="page-link" data-pagination-next aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-last>
+                                        <button type="button" class="page-link" data-pagination-last aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    class="form-control"
+                                    value="1"
+                                    style="width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center;"
+                                    data-pagination-input
+                                    data-toggle="tooltip"
+                                    title="Informe a página"
+                                    aria-label="Ir para página"
+                                >
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary" data-pagination-go>Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Encerrados</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0" data-sgp-sync-pagination-root data-page-size="5">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Login</th><th>Matrícula</th><th>Nome</th><th>Unidade</th><th>Motivo</th></tr></thead>
+                            <tbody>
+                            {% for item in encerrados %}
+                                <tr data-paged-row>
+                                    <td>{{ item.login_ad|default:"--" }}</td>
+                                    <td>{{ item.matricula|default:"--" }}</td>
+                                    <td>{{ item.nome_completo|default:"--" }}</td>
+                                    <td>{{ item.unidade_nome|default:"--" }}</td>
+                                    <td>{{ item.detalhe|default:"--" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr data-empty-row><td colspan="5" class="text-center text-muted py-3">Nenhum usuário encerrado.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between py-2 px-3">
+                        <small class="text-muted mb-2 mb-md-0" data-pagination-summary></small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto" data-pagination-pager>
+                            <nav aria-label="Paginação dos encerrados" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0" data-pagination-nav>
+                                    <li class="page-item" data-pagination-item-first>
+                                        <button type="button" class="page-link" data-pagination-first aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-prev>
+                                        <button type="button" class="page-link" data-pagination-prev aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-next>
+                                        <button type="button" class="page-link" data-pagination-next aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-last>
+                                        <button type="button" class="page-link" data-pagination-last aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    class="form-control"
+                                    value="1"
+                                    style="width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center;"
+                                    data-pagination-input
+                                    data-toggle="tooltip"
+                                    title="Informe a página"
+                                    aria-label="Ir para página"
+                                >
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary" data-pagination-go>Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Erros</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0" data-sgp-sync-pagination-root data-page-size="5">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead><tr><th>Linha</th><th>Login</th><th>Matrícula</th><th>Nome</th><th>Detalhe</th></tr></thead>
+                            <tbody>
+                            {% for item in erros %}
+                                <tr data-paged-row>
+                                    <td>{{ item.linha_origem|default:"--" }}</td>
+                                    <td>{{ item.login_ad|default:"--" }}</td>
+                                    <td>{{ item.matricula|default:"--" }}</td>
+                                    <td>{{ item.nome_completo|default:"--" }}</td>
+                                    <td>{{ item.detalhe|default:"--" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr data-empty-row><td colspan="5" class="text-center text-muted py-3">Nenhum erro registrado.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer d-flex flex-wrap align-items-center justify-content-between py-2 px-3">
+                        <small class="text-muted mb-2 mb-md-0" data-pagination-summary></small>
+                        <div class="d-flex flex-wrap align-items-center ml-md-auto" data-pagination-pager>
+                            <nav aria-label="Paginação dos erros" class="mb-2 mb-md-0 mr-md-2">
+                                <ul class="pagination pagination-sm m-0" data-pagination-nav>
+                                    <li class="page-item" data-pagination-item-first>
+                                        <button type="button" class="page-link" data-pagination-first aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-prev>
+                                        <button type="button" class="page-link" data-pagination-prev aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-next>
+                                        <button type="button" class="page-link" data-pagination-next aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                    </li>
+                                    <li class="page-item" data-pagination-item-last>
+                                        <button type="button" class="page-link" data-pagination-last aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                    </li>
+                                </ul>
+                            </nav>
+                            <div class="input-group input-group-sm" style="width: auto;">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    step="1"
+                                    class="form-control"
+                                    value="1"
+                                    style="width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center;"
+                                    data-pagination-input
+                                    data-toggle="tooltip"
+                                    title="Informe a página"
+                                    aria-label="Ir para página"
+                                >
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-primary" data-pagination-go>Ir</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-bolt mr-1"></i>Ações rápidas</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'usuarios:sgp-sync-export-csv' execucao.pk %}" class="btn btn-primary btn-block mb-2">
+                        <i class="fas fa-file-csv mr-1"></i>Exportar mudanças em CSV
+                    </a>
+                    <a href="{% url 'usuarios:sgp-sync-dashboard' %}" class="btn btn-outline-secondary btn-block">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para sincronização SGP
+                    </a>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">Execuções recentes</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead><tr><th>ID</th><th>Status</th><th>Referência</th></tr></thead>
+                        <tbody>
+                        {% for item in recent_execucoes %}
+                            <tr>
+                                <td><a href="{% url 'usuarios:sgp-sync-detail' item.pk %}">#{{ item.pk }}</a></td>
+                                <td>{{ item.get_status_display }}</td>
+                                <td>{{ item.referencia_data|date:"d/m/Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-terminal mr-1"></i>Log da execução</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body bg-light" style="font-family: Consolas, monospace; max-height: 480px; overflow-y: auto;">
+                    {% for linha in log_linhas %}
+                        <div>{{ linha }}</div>
+                    {% empty %}
+                        <div class="text-muted">Sem log disponível.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        (function () {
+            function initializePagination(root) {
+                const rows = Array.from(root.querySelectorAll('[data-paged-row]'));
+                const emptyRow = root.querySelector('[data-empty-row]');
+                const summary = root.querySelector('[data-pagination-summary]');
+                const paginationNav = root.querySelector('[data-pagination-nav]');
+                const firstItem = root.querySelector('[data-pagination-item-first]');
+                const prevItem = root.querySelector('[data-pagination-item-prev]');
+                const nextItem = root.querySelector('[data-pagination-item-next]');
+                const lastItem = root.querySelector('[data-pagination-item-last]');
+                const firstButton = root.querySelector('[data-pagination-first]');
+                const prevButton = root.querySelector('[data-pagination-prev]');
+                const nextButton = root.querySelector('[data-pagination-next]');
+                const lastButton = root.querySelector('[data-pagination-last]');
+                const pageInput = root.querySelector('[data-pagination-input]');
+                const goButton = root.querySelector('[data-pagination-go]');
+                const pageSize = Number(root.dataset.pageSize || 10);
+                const totalRows = rows.length;
+
+                function refreshTooltips(element) {
+                    if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                        window.SGPUIStandards.refreshTooltips(element);
+                    }
+                }
+
+                function disposeTooltips(element) {
+                    if (!window.jQuery || !window.jQuery.fn || typeof window.jQuery.fn.tooltip !== 'function') {
+                        return;
+                    }
+                    window.jQuery(element).find('[data-toggle="tooltip"]').tooltip('hide').tooltip('dispose');
+                    window.jQuery('body > .tooltip').remove();
+                }
+
+                if (!totalRows) {
+                    if (summary) {
+                        summary.textContent = 'Exibindo 0 a 0 de 0 registros';
+                    }
+                    [firstItem, prevItem, nextItem, lastItem].forEach(function (item) {
+                        if (item) {
+                            item.classList.add('disabled');
+                        }
+                    });
+                    if (pageInput) pageInput.value = '1';
+                    return;
+                }
+
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                function renderPageNumbers() {
+                    if (!paginationNav || !nextItem) return;
+                    disposeTooltips(paginationNav);
+                    paginationNav.querySelectorAll('[data-pagination-item-number]').forEach(function (element) {
+                        element.remove();
+                    });
+
+                    const startPage = Math.max(1, currentPage - 2);
+                    const endPage = Math.min(totalPages, currentPage + 2);
+
+                    for (let page = startPage; page <= endPage; page += 1) {
+                        const pageItem = document.createElement('li');
+                        pageItem.className = 'page-item';
+                        pageItem.setAttribute('data-pagination-item-number', 'true');
+                        if (page === currentPage) {
+                            pageItem.classList.add('active');
+                        }
+
+                        const button = document.createElement('button');
+                        button.type = 'button';
+                        button.className = 'page-link';
+                        button.textContent = String(page);
+                        button.setAttribute('data-page', String(page));
+                        if (page !== currentPage) {
+                            button.setAttribute('data-toggle', 'tooltip');
+                            button.setAttribute('title', 'Ir para a página ' + page);
+                            button.setAttribute('aria-label', 'Ir para a página ' + page);
+                            button.addEventListener('click', function () {
+                                goToPage(page);
+                            });
+                        } else {
+                            button.setAttribute('aria-current', 'page');
+                        }
+
+                        pageItem.appendChild(button);
+                        paginationNav.insertBefore(pageItem, nextItem);
+                    }
+
+                    refreshTooltips(root);
+                }
+
+                function updateSummary() {
+                    if (!summary) return;
+                    const startIndex = (currentPage - 1) * pageSize + 1;
+                    const endIndex = Math.min(startIndex + pageSize - 1, totalRows);
+                    summary.textContent = 'Exibindo ' + startIndex + ' a ' + endIndex + ' de ' + totalRows + ' registros';
+                }
+
+                function updateControls() {
+                    const hasPrev = currentPage > 1;
+                    const hasNext = currentPage < totalPages;
+
+                    [firstItem, prevItem].forEach(function (item) {
+                        if (item) {
+                            item.classList.toggle('disabled', !hasPrev);
+                        }
+                    });
+                    [nextItem, lastItem].forEach(function (item) {
+                        if (item) {
+                            item.classList.toggle('disabled', !hasNext);
+                        }
+                    });
+
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                }
+
+                function renderPage() {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+
+                    rows.forEach(function (row, index) {
+                        row.style.display = index >= start && index < end ? '' : 'none';
+                    });
+
+                    if (emptyRow) {
+                        emptyRow.style.display = 'none';
+                    }
+
+                    renderPageNumbers();
+                    updateSummary();
+                    updateControls();
+                }
+
+                function goToPage(page) {
+                    const parsedPage = parseInt(page, 10);
+                    if (Number.isNaN(parsedPage)) {
+                        return;
+                    }
+                    currentPage = Math.min(Math.max(parsedPage, 1), totalPages);
+                    renderPage();
+                }
+
+                if (firstButton) firstButton.addEventListener('click', function () { goToPage(1); });
+                if (prevButton) prevButton.addEventListener('click', function () { goToPage(currentPage - 1); });
+                if (nextButton) nextButton.addEventListener('click', function () { goToPage(currentPage + 1); });
+                if (lastButton) lastButton.addEventListener('click', function () { goToPage(totalPages); });
+                if (goButton && pageInput) {
+                    goButton.addEventListener('click', function () { goToPage(pageInput.value); });
+                    pageInput.addEventListener('keydown', function (event) {
+                        if (event.key === 'Enter') {
+                            event.preventDefault();
+                            goToPage(pageInput.value);
+                        }
+                    });
+                }
+
+                renderPage();
+            }
+
+            document.querySelectorAll('[data-sgp-sync-pagination-root]').forEach(initializePagination);
+        })();
+    </script>
+    {% if is_processing %}
+        <script>
+            setTimeout(function () {
+                window.location.reload();
+            }, 5000);
+        </script>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,715 @@
+{% extends "base.html" %}
+
+{% block title %}Grupo {{ group_obj.name }} | Acesso{% endblock %}
+{% block breadcrumbs %}Acesso / Grupos / {{ group_obj.name }}{% endblock %}
+{% block hero_title %}Detalhes do Grupo{% endblock %}
+{% block hero_subtitle %}Permissões e usuários vinculados ao grupo institucional.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-8 col-12">
+            <div class="card card-primary card-outline profile-showcase-card">
+                <div class="card-body p-0">
+                    <div class="profile-showcase__header">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <span class="profile-showcase__avatar img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark mr-3 mb-2 mb-md-0">
+                                <i class="fas fa-layer-group"></i>
+                            </span>
+                            <div class="profile-showcase__identity mb-2 mb-md-0">
+                                <h3 class="profile-showcase__name mb-1">{{ group_obj.name }}</h3>
+                                <p class="profile-showcase__username mb-2">Grupo institucional #{{ group_obj.id }}</p>
+                                <div class="status-pill-wrap">
+                                    <span class="badge badge-info">{{ group_obj.permissions.count }} permissões</span>
+                                    <span class="badge badge-primary">{{ group_obj.user_set.count }} usuários</span>
+                                    <span class="badge badge-success">{{ apps_coverage_count }} app(s)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-showcase__metrics row no-gutters">
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Permissões vinculadas</span>
+                                <span class="profile-metric__value">{{ group_obj.permissions.count }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Aplicações cobertas</span>
+                                <span class="profile-metric__value">{{ apps_coverage_count }}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-12">
+                            <div class="profile-metric">
+                                <span class="profile-metric__label">Usuários associados</span>
+                                <span class="profile-metric__value">{{ group_obj.user_set.count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-outline profile-section-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-shield-alt mr-1"></i>Matriz de permissões
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body table-responsive p-0">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th style="width: 54px;">#</th>
+                            <th>Aplicação</th>
+                            <th>Modelo</th>
+                            <th>Codename</th>
+                            <th>Descrição</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for permission in page_obj.object_list %}
+                            <tr>
+                                <td class="text-muted">{{ forloop.counter0|add:page_obj.start_index }}</td>
+                                <td><span class="badge badge-light border">{{ permission.content_type.app_label }}</span></td>
+                                <td>{{ permission.content_type.model }}</td>
+                                <td><code>{{ permission.codename }}</code></td>
+                                <td>{{ permission.name }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Grupo sem permissões vinculadas.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% include "includes/adminlte_pagination.html" %}
+            </div>
+        </div>
+
+        <div class="col-lg-4 col-12">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-cogs mr-1"></i>Ações rápidas
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'acesso:group-list' %}" class="btn btn-sm btn-block btn-outline-secondary qa-btn qa-btn-list mb-2">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar para grupos
+                    </a>
+                    {% if perms.auth.change_group %}
+                        <a href="{% url 'acesso:group-edit' group_obj.pk %}" class="btn btn-sm btn-block btn-primary qa-btn qa-btn-edit mb-2">
+                            <i class="fas fa-edit mr-1"></i>Editar permissões
+                        </a>
+                    {% endif %}
+                    {% if perms.auth.add_group %}
+                        <a href="{% url 'acesso:group-create' %}" class="btn btn-sm btn-block btn-success qa-btn qa-btn-new">
+                            <i class="fas fa-plus mr-1"></i>Novo grupo
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <strong>Permissões vinculadas</strong>
+                        {% if permissions_modal_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-info js-group-modal-trigger"
+                                data-modal-id="groupPermissionsModal"
+                                data-toggle="tooltip"
+                                title="Exibir permissões vinculadas"
+                                aria-label="Exibir permissões vinculadas"
+                            >
+                                {{ group_obj.permissions.count }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <strong>Aplicações cobertas</strong>
+                        {% if apps_modal_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-success js-group-modal-trigger"
+                                data-modal-id="groupAppsModal"
+                                data-toggle="tooltip"
+                                title="Exibir aplicações cobertas"
+                                aria-label="Exibir aplicações cobertas"
+                            >
+                                {{ apps_coverage_count }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-2 d-flex justify-content-between align-items-center">
+                        <strong>Usuários associados</strong>
+                        {% if users_modal_rows %}
+                            <button
+                                type="button"
+                                class="btn btn-xs btn-primary js-group-modal-trigger"
+                                data-modal-id="groupUsersModal"
+                                data-toggle="tooltip"
+                                title="Exibir usuários associados"
+                                aria-label="Exibir usuários associados"
+                            >
+                                {{ group_obj.user_set.count }}
+                            </button>
+                        {% else %}
+                            <span class="badge badge-secondary">0</span>
+                        {% endif %}
+                    </p>
+                    <p class="mb-0 d-flex justify-content-between align-items-center">
+                        <strong>ID interno</strong>
+                        <span class="badge badge-light border">{{ group_obj.id }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance boas-praticas-card">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-user-shield mr-1"></i>Boas práticas institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body boas-praticas-card-body">
+                    <p class="text-muted boas-praticas-card-intro mb-3">Fortaleça a governança de acesso com grupos enxutos, auditáveis e alinhados às funções institucionais.</p>
+                    <ul class="boas-praticas-card-list">
+                        <li><i class="fas fa-check"></i><span>Mantenha grupos com escopo mínimo necessário, evitando acúmulo de permissões sem uso.</span></li>
+                        <li><i class="fas fa-check"></i><span>Revise periodicamente usuários associados para reforçar conformidade e segregação de funções.</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-audit">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-history mr-1"></i>Auditoria atual
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=group_created_by %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Criado em:</strong> {{ group_created_at|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado por:</strong>
+                            {% include "includes/adminlte/audit_user_display.html" with audit_user=group_updated_by %}
+                        </div>
+                        <div class="col-sm-6 mb-2">
+                            <strong>Alterado em:</strong> {{ group_updated_at|date:"d/m/Y H:i"|default:"--" }}
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 mb-0">
+                            <strong>Tipo de registro:</strong> Grupo de acesso
+                        </div>
+                        <div class="col-sm-6 mb-0">
+                            <strong>ID interno:</strong> {{ group_obj.id }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-group-detail-modal"
+        id="groupPermissionsModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="groupPermissionsModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="groupPermissionsModalLabel">
+                        Permissões vinculadas ao grupo {{ group_obj.name }}
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if permissions_modal_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 160px;">Aplicação</th>
+                                    <th style="width: 180px;">Modelo</th>
+                                    <th style="width: 190px;">Código</th>
+                                    <th>Descrição</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in permissions_modal_rows %}
+                                    <tr class="js-group-detail-modal-row">
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>{{ item.app_label }}</td>
+                                        <td>{{ item.model_label }}</td>
+                                        <td><code>{{ item.codename }}</code></td>
+                                        <td>{{ item.name }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhuma permissão vinculada a este grupo.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if permissions_modal_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if permissions_modal_rows|length > 5 %}5{% else %}{{ permissions_modal_rows|length }}{% endif %}
+                        de {{ permissions_modal_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-group-detail-modal-pager">
+                        <nav aria-label="Paginação de permissões" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first">
+                                    <button type="button" class="page-link js-page-first" aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                </li>
+                                <li class="page-item js-page-item-prev">
+                                    <button type="button" class="page-link js-page-prev" aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                </li>
+                                <li class="page-item js-page-item-next">
+                                    <button type="button" class="page-link js-page-next" aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                </li>
+                                <li class="page-item js-page-item-last">
+                                    <button type="button" class="page-link js-page-last" aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input
+                                type="number"
+                                class="form-control js-page-input"
+                                min="1"
+                                step="1"
+                                value="1"
+                                aria-label="Ir para página"
+                                data-toggle="tooltip"
+                                title="Informe a página"
+                            >
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-group-detail-modal"
+        id="groupAppsModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="groupAppsModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="groupAppsModalLabel">
+                        Aplicações cobertas pelo grupo {{ group_obj.name }}
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if apps_modal_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 180px;">Aplicação</th>
+                                    <th style="width: 150px;">Modelos</th>
+                                    <th style="width: 150px;">Permissões</th>
+                                    <th>Lista de modelos</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in apps_modal_rows %}
+                                    <tr class="js-group-detail-modal-row">
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>{{ item.app_label }}</td>
+                                        <td>{{ item.models_count }}</td>
+                                        <td>{{ item.permissions_count }}</td>
+                                        <td>{{ item.models }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhuma aplicação coberta por este grupo.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if apps_modal_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if apps_modal_rows|length > 5 %}5{% else %}{{ apps_modal_rows|length }}{% endif %}
+                        de {{ apps_modal_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-group-detail-modal-pager">
+                        <nav aria-label="Paginação de aplicações" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first">
+                                    <button type="button" class="page-link js-page-first" aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                </li>
+                                <li class="page-item js-page-item-prev">
+                                    <button type="button" class="page-link js-page-prev" aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                </li>
+                                <li class="page-item js-page-item-next">
+                                    <button type="button" class="page-link js-page-next" aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                </li>
+                                <li class="page-item js-page-item-last">
+                                    <button type="button" class="page-link js-page-last" aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input
+                                type="number"
+                                class="form-control js-page-input"
+                                min="1"
+                                step="1"
+                                value="1"
+                                aria-label="Ir para página"
+                                data-toggle="tooltip"
+                                title="Informe a página"
+                            >
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div
+        class="modal fade workflow-modal-template group-detail-modal js-group-detail-modal"
+        id="groupUsersModal"
+        data-page-size="5"
+        tabindex="-1"
+        role="dialog"
+        aria-labelledby="groupUsersModalLabel"
+        aria-hidden="true"
+    >
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="groupUsersModalLabel">
+                        Usuários associados ao grupo {{ group_obj.name }}
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body p-0">
+                    {% if users_modal_rows %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover mb-0 group-detail-modal-table">
+                                <thead>
+                                <tr>
+                                    <th style="width: 56px;">#</th>
+                                    <th style="width: 72px;">Foto</th>
+                                    <th style="width: 130px;">Matrícula</th>
+                                    <th>Nome</th>
+                                    <th style="width: 260px;">Cargo</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for item in users_modal_rows %}
+                                    <tr class="js-group-detail-modal-row">
+                                        <td class="text-muted">{{ forloop.counter }}</td>
+                                        <td>
+                                            {% if item.foto_url %}
+                                                <span class="avatar-hover-preview user-list-avatar">
+                                                    <img src="{{ item.foto_url }}" alt="Foto de {{ item.full_name }}" class="img-circle elevation-2 avatar-hover-preview__thumb user-list-avatar__thumb">
+                                                    <span class="avatar-hover-preview__zoom">
+                                                        <img src="{{ item.foto_url }}" alt="Foto ampliada de {{ item.full_name }}">
+                                                    </span>
+                                                </span>
+                                            {% else %}
+                                                <span class="img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark user-list-avatar__thumb">
+                                                    <i class="fas fa-user"></i>
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.matricula }}</td>
+                                        <td>
+                                            <div class="font-weight-600">{{ item.full_name }}</div>
+                                            <small class="text-muted">({{ item.login }})</small>
+                                        </td>
+                                        <td>{{ item.cargo }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-3 text-muted">Nenhum usuário associado a este grupo.</div>
+                    {% endif %}
+                </div>
+                <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                        Exibindo
+                        {% if users_modal_rows|length > 0 %}1{% else %}0{% endif %}
+                        a
+                        {% if users_modal_rows|length > 5 %}5{% else %}{{ users_modal_rows|length }}{% endif %}
+                        de {{ users_modal_rows|length }} registros
+                    </small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-group-detail-modal-pager">
+                        <nav aria-label="Paginação de usuários" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first">
+                                    <button type="button" class="page-link js-page-first" aria-label="Primeira página" data-toggle="tooltip" title="Primeira página">««</button>
+                                </li>
+                                <li class="page-item js-page-item-prev">
+                                    <button type="button" class="page-link js-page-prev" aria-label="Página anterior" data-toggle="tooltip" title="Página anterior">«</button>
+                                </li>
+                                <li class="page-item js-page-item-next">
+                                    <button type="button" class="page-link js-page-next" aria-label="Próxima página" data-toggle="tooltip" title="Próxima página">»</button>
+                                </li>
+                                <li class="page-item js-page-item-last">
+                                    <button type="button" class="page-link js-page-last" aria-label="Última página" data-toggle="tooltip" title="Última página">»»</button>
+                                </li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input
+                                type="number"
+                                class="form-control js-page-input"
+                                min="1"
+                                step="1"
+                                value="1"
+                                aria-label="Ir para página"
+                                data-toggle="tooltip"
+                                title="Informe a página"
+                            >
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const triggers = document.querySelectorAll(".js-group-modal-trigger");
+            if (!triggers.length || !window.jQuery) return;
+
+            triggers.forEach((trigger) => {
+                const modalId = trigger.getAttribute("data-modal-id");
+                if (!modalId) return;
+                const modalEl = document.getElementById(modalId);
+                if (!modalEl) return;
+
+                const pageRows = Array.from(modalEl.querySelectorAll(".js-group-detail-modal-row"));
+                const pagerEl = modalEl.querySelector(".js-group-detail-modal-pager");
+                const paginationEl = modalEl.querySelector(".js-modal-pagination");
+                const firstItem = modalEl.querySelector(".js-page-item-first");
+                const prevItem = modalEl.querySelector(".js-page-item-prev");
+                const nextItem = modalEl.querySelector(".js-page-item-next");
+                const lastItem = modalEl.querySelector(".js-page-item-last");
+                const firstBtn = modalEl.querySelector(".js-page-first");
+                const prevBtn = modalEl.querySelector(".js-page-prev");
+                const nextBtn = modalEl.querySelector(".js-page-next");
+                const lastBtn = modalEl.querySelector(".js-page-last");
+                const goBtn = modalEl.querySelector(".js-page-go");
+                const pageInput = modalEl.querySelector(".js-page-input");
+                const pageSummary = modalEl.querySelector(".js-page-summary");
+                const pageSize = parseInt(modalEl.getAttribute("data-page-size") || "5", 10);
+                const totalRows = pageRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const updateTooltip = function (element, text) {
+                    if (!element) return;
+                    element.setAttribute("title", text);
+                    element.setAttribute("aria-label", text);
+                    if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                        window.SGPUIStandards.refreshTooltips(element);
+                    }
+                };
+
+                const renderPageNumbers = function () {
+                    if (!paginationEl || !nextItem) return;
+                    paginationEl.querySelectorAll(".js-page-item-number").forEach((el) => el.remove());
+                    const start = Math.max(1, currentPage - 2);
+                    const end = Math.min(totalPages, currentPage + 2);
+                    for (let page = start; page <= end; page += 1) {
+                        const li = document.createElement("li");
+                        li.className = "page-item js-page-item-number" + (page === currentPage ? " active" : "");
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "page-link js-page-number";
+                        btn.textContent = String(page);
+                        btn.setAttribute("data-page", String(page));
+                        btn.setAttribute("data-toggle", "tooltip");
+                        updateTooltip(btn, "Ir para a página " + page);
+                        btn.addEventListener("click", function () {
+                            currentPage = page;
+                            renderPage();
+                        });
+                        li.appendChild(btn);
+                        paginationEl.insertBefore(li, nextItem);
+                    }
+                };
+
+                const renderPage = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    pageRows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    const visibleStart = totalRows ? start + 1 : 0;
+                    const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                    if (pageSummary) {
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                    if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                    if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                    if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                    if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                    if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                    if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                    renderPageNumbers();
+                };
+
+                if (pagerEl && pageRows.length <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) {
+                    firstBtn.addEventListener("click", function () {
+                        currentPage = 1;
+                        renderPage();
+                    });
+                }
+                if (prevBtn) {
+                    prevBtn.addEventListener("click", function () {
+                        currentPage = Math.max(1, currentPage - 1);
+                        renderPage();
+                    });
+                }
+                if (nextBtn) {
+                    nextBtn.addEventListener("click", function () {
+                        currentPage = Math.min(totalPages, currentPage + 1);
+                        renderPage();
+                    });
+                }
+                if (lastBtn) {
+                    lastBtn.addEventListener("click", function () {
+                        currentPage = totalPages;
+                        renderPage();
+                    });
+                }
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        renderPage();
+                    });
+                    pageInput.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            goBtn.click();
+                        }
+                    });
+                }
+
+                const openModal = function () {
+                    const $modal = window.jQuery(modalEl);
+                    if ($modal.hasClass("show")) return;
+                    $modal.modal("show");
+                };
+
+                if (window.jQuery) {
+                    window.jQuery(modalEl).on("shown.bs.modal", function () {
+                        currentPage = 1;
+                        renderPage();
+                    });
+                }
+
+                renderPage();
+                trigger.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    openModal();
+                });
+            });
+        })();
+    </script>
+{% endblock %}
+
+

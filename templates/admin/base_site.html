@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | AuxilioSaude Admin{% endblock %}
+
+{% block extrastyle %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'css/adminlte-admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+    <h1 id="site-name">
+        <a href="{% url 'admin:index' %}">
+            <span class="brand-mini">SGP</span>
+            <span class="brand-text">Governança Admin</span>
+        </a>
+    </h1>
+{% endblock %}
+
+{% block nav-global %}
+    <nav class="top-nav-links">
+        <a href="{% url 'core:home' %}">Portal Institucional</a>
+        <a href="{% url 'acesso:home' %}">Acesso e Permissões</a>
+    </nav>
+{% endblock %}
+
+

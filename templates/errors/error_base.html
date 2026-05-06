@@ -1,0 +1,42 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Erro | AuxilioSaude{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="{% static 'css/institucional.css' %}">
+</head>
+<body class="hold-transition">
+<div class="wrapper">
+    <section class="content">
+        <div class="error-page mt-5">
+            <h2 class="headline text-{% block code_color %}warning{% endblock %}">
+                {% block error_code %}Erro{% endblock %}
+            </h2>
+            <div class="error-content">
+                <h3>
+                    <i class="fas {% block icon_class %}fa-exclamation-triangle{% endblock %} text-{% block icon_color %}warning{% endblock %}"></i>
+                    {% block heading %}Ocorreu um erro ao processar sua solicitação.{% endblock %}
+                </h3>
+
+                <p>{% block message %}{% endblock %}</p>
+
+                <div class="mt-3">
+                    <a href="{% url 'core:home' %}" class="btn btn-primary btn-sm mr-2">
+                        <i class="fas fa-home mr-1"></i>Voltar ao início
+                    </a>
+                    <a href="javascript:history.back();" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar à página anterior
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>
+
+

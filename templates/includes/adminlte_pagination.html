@@ -1,0 +1,113 @@
+{% if is_paginated or always_show_pagination %}
+    {% with page_query_param=page_param|default:"page" pagination_aria_label=aria_label|default:"Paginação" %}
+        <div class="card-footer d-flex flex-wrap align-items-center justify-content-between">
+            <div class="text-muted small mb-2 mb-md-0">
+                Exibindo {{ page_obj.start_index }} a {{ page_obj.end_index }} de {{ paginator.count }} registros
+            </div>
+            <div class="d-flex flex-wrap align-items-center ml-md-auto">
+                <nav aria-label="{{ pagination_aria_label }}" class="mb-2 mb-md-0 mr-md-2">
+                    <ul class="pagination pagination-sm m-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a
+                                    class="page-link"
+                                    href="?{% if querystring %}{{ querystring }}&{% endif %}{{ page_query_param }}=1"
+                                    aria-label="Primeira página"
+                                    data-toggle="tooltip"
+                                    title="Primeira página"
+                                >««</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">««</span></li>
+                        {% endif %}
+
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a
+                                    class="page-link"
+                                    href="?{% if querystring %}{{ querystring }}&{% endif %}{{ page_query_param }}={{ page_obj.previous_page_number }}"
+                                    aria-label="Página anterior"
+                                    data-toggle="tooltip"
+                                    title="Página anterior"
+                                >«</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">«</span></li>
+                        {% endif %}
+
+                        {% for num in paginator.page_range %}
+                            {% if num == page_obj.number %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                            {% elif num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+                                <li class="page-item">
+                                    <a
+                                        class="page-link"
+                                        href="?{% if querystring %}{{ querystring }}&{% endif %}{{ page_query_param }}={{ num }}"
+                                        data-toggle="tooltip"
+                                        title="Ir para a página {{ num }}"
+                                        aria-label="Ir para a página {{ num }}"
+                                    >{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a
+                                    class="page-link"
+                                    href="?{% if querystring %}{{ querystring }}&{% endif %}{{ page_query_param }}={{ page_obj.next_page_number }}"
+                                    aria-label="Próxima página"
+                                    data-toggle="tooltip"
+                                    title="Próxima página"
+                                >»</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">»</span></li>
+                        {% endif %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a
+                                    class="page-link"
+                                    href="?{% if querystring %}{{ querystring }}&{% endif %}{{ page_query_param }}={{ paginator.num_pages }}"
+                                    aria-label="Última página"
+                                    data-toggle="tooltip"
+                                    title="Última página"
+                                >»»</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">»»</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+
+                <form method="get" class="form-inline">
+                    {% if request %}
+                        {% for key, value in request.GET.items %}
+                            {% if key != page_query_param %}
+                                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                    <div class="input-group input-group-sm" style="width: auto;">
+                        <input
+                            type="number"
+                            name="{{ page_query_param }}"
+                            min="1"
+                            max="{{ paginator.num_pages }}"
+                            class="form-control"
+                            value="{{ page_obj.number }}"
+                            style="width: 3.5rem; min-width: 3.5rem; max-width: 3.5rem; text-align: center;"
+                            data-toggle="tooltip"
+                            title="Informe a página"
+                            aria-label="Ir para página"
+                        >
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-primary" type="submit">Ir</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    {% endwith %}
+{% endif %}

@@ -1,0 +1,137 @@
+:root {
+    --admin-primary: #3c8dbc;
+    --admin-primary-dark: #367fa9;
+    --admin-dark: #222d32;
+    --admin-dark-2: #1f2a30;
+    --admin-surface: #ffffff;
+    --admin-bg: #ecf0f5;
+    --admin-border: #d2d6de;
+    --admin-text: #444;
+}
+
+body {
+    background: var(--admin-bg);
+    color: var(--admin-text);
+    font-family: "Source Sans Pro", "Segoe UI", Tahoma, sans-serif;
+}
+
+#header {
+    background: var(--admin-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0.6rem 1rem;
+}
+
+#site-name a {
+    color: #fff;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.brand-mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--admin-dark);
+    font-size: 0.8rem;
+}
+
+.brand-text {
+    letter-spacing: 0.02em;
+}
+
+.top-nav-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.top-nav-links a {
+    color: #eaf4fb;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.top-nav-links a:hover {
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+div.breadcrumbs {
+    background: #f7f7f7;
+    border-bottom: 1px solid var(--admin-border);
+    color: #666;
+}
+
+#content {
+    background: transparent;
+    margin-top: 0.6rem;
+}
+
+#content-main,
+.module,
+.inline-group {
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+    background: var(--admin-dark);
+    color: #fff;
+    font-weight: 700;
+    padding: 0.55rem 0.7rem;
+}
+
+table thead th {
+    background: #f9fafb;
+}
+
+.button,
+input[type="submit"],
+input[type="button"],
+.submit-row input,
+a.button {
+    background: var(--admin-primary-dark);
+    border: 1px solid #2f6f95;
+    color: #fff;
+    border-radius: 4px;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+.submit-row input:hover,
+a.button:hover {
+    background: #2f6f95;
+}
+
+#user-tools a:link,
+#user-tools a:visited {
+    border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+@media (max-width: 900px) {
+    #header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .top-nav-links {
+        flex-wrap: wrap;
+    }
+}

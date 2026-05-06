@@ -1,0 +1,618 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AuxilioSaude{% endblock %}</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tempusdominus-bootstrap-4@5.39.2/build/css/tempusdominus-bootstrap-4.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css">
+    <link rel="stylesheet" href="{% static 'css/institucional.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed text-sm">
+<script>
+    (function () {
+        var key = "sgp_theme";
+        var storedTheme = null;
+        try {
+            storedTheme = localStorage.getItem(key);
+        } catch (error) {
+            storedTheme = null;
+        }
+
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var resolvedTheme = (storedTheme === "dark" || storedTheme === "light")
+            ? storedTheme
+            : (prefersDark ? "dark" : "light");
+
+        if (resolvedTheme === "dark") {
+            document.body.classList.add("dark-mode");
+        }
+        document.body.setAttribute("data-theme", resolvedTheme);
+        document.documentElement.setAttribute("data-theme", resolvedTheme);
+    })();
+</script>
+<a class="sgp-skip-link" href="#main-content">Pular para o conteúdo principal</a>
+<div class="wrapper">
+    {% include "includes/adminlte/navbar.html" %}
+    {% include "includes/adminlte/sidebar.html" %}
+
+    <div class="content-wrapper">
+        <section class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-8">
+                        <h1 class="m-0 page-title">{% block hero_title %}AuxilioSaude{% endblock %}</h1>
+                        <p class="page-subtitle">{% block hero_subtitle %}Base institucional para acesso, auditoria, cargos, unidades e usuários.{% endblock %}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <ol class="breadcrumb float-sm-right">
+                            <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Início</a></li>
+                            {% block breadcrumb_items %}
+                                <li class="breadcrumb-item active">{% block breadcrumbs %}Painel{% endblock %}</li>
+                            {% endblock %}
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <main id="main-content" class="sgp-main-content" tabindex="-1">
+        <section class="content">
+            <div class="container-fluid pb-3">
+                {% block hero %}{% endblock %}
+
+                {% if messages %}
+                    <div class="row" aria-live="polite" aria-atomic="true">
+                        <div class="col-12">
+                            {% for message in messages %}
+                                <div
+                                    class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show"
+                                    role="alert"
+                                    data-auto-dismiss-seconds="{{ mensagens_auto_fechamento_segundos|default:15 }}"
+                                >
+                                    {{ message }}
+                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </section>
+        </main>
+    </div>
+
+    {% include "includes/adminlte/footer.html" %}
+
+    <aside class="control-sidebar control-sidebar-dark" aria-label="Painel lateral de atalhos">
+        <div class="p-3">
+            <h5 class="mb-3">Personalização</h5>
+            <div class="custom-control custom-switch mb-2">
+                <input type="checkbox" class="custom-control-input" id="theme-switch" data-theme-toggle-switch>
+                <label class="custom-control-label" for="theme-switch">Dark Mode</label>
+            </div>
+            <p class="text-sm text-muted mb-3">
+                Tema atual: <strong data-theme-state-label>Claro</strong>
+            </p>
+
+            <h6 class="text-uppercase text-muted mb-2">Atalhos</h6>
+            {% if nav_permissions.can_view_group_list %}
+                <a href="{% url 'acesso:group-list' %}" class="btn btn-outline-light btn-block btn-sm mb-2">Grupos e permissões</a>
+            {% endif %}
+            {% if nav_permissions.can_view_user_links %}
+                <a href="{% url 'acesso:user-list' %}" class="btn btn-outline-light btn-block btn-sm">Usuários e vínculos</a>
+            {% endif %}
+            {% if nav_permissions.can_view_cargo_list %}
+                {% if nav_permissions.can_view_cargos_dashboard %}
+                    <a href="{% url 'cargos:cargo-dashboard' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Painel de cargos</a>
+                {% endif %}
+                <a href="{% url 'cargos:cargo-list' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Lista de cargos</a>
+            {% endif %}
+            {% if nav_permissions.can_view_unidade_list %}
+                {% if nav_permissions.can_view_unidades_dashboard %}
+                    <a href="{% url 'unidades:unidade-dashboard' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Painel de unidades</a>
+                {% endif %}
+                <a href="{% url 'unidades:unidade-list' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Lista de unidades</a>
+            {% endif %}
+            {% if nav_permissions.can_view_usuario_list %}
+                <a href="{% url 'usuarios:usuario-dashboard' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Painel de usuários</a>
+                <a href="{% url 'usuarios:usuario-list' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Lista de usuários</a>
+            {% endif %}
+            {% if nav_permissions.can_access_profile %}
+                <a href="{% url 'usuarios:meu-perfil' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Meu perfil</a>
+            {% endif %}
+            {% if nav_permissions.can_change_own_password %}
+                <a href="{% url 'usuarios:minha-senha' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Alterar senha</a>
+            {% endif %}
+            {% if nav_permissions.can_manage_system_parameters %}
+                <a href="{% url 'core:system-parameters' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Parâmetros do sistema</a>
+            {% endif %}
+            {% if nav_permissions.can_view_auditoria %}
+                <a href="{% url 'auditoria:dashboard' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Painel de auditoria</a>
+                <a href="{% url 'auditoria:event-list' %}" class="btn btn-outline-light btn-block btn-sm mt-2">Auditoria corporativa</a>
+            {% endif %}
+        </div>
+    </aside>
+</div>
+
+<div
+    class="modal fade workflow-modal-template"
+    id="sgp-list-row-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="sgp-list-row-modal-label"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable sgp-list-row-modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sgp-list-row-modal-label">Detalhes do registro</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" id="sgp-list-row-modal-body"></div>
+            <div class="modal-footer d-flex justify-content-between flex-wrap">
+                <small class="text-muted mb-2 mb-md-0">
+                    Visualização rápida do registro selecionado.
+                </small>
+                <div class="d-flex align-items-center ml-md-auto">
+                    <a
+                        id="sgp-list-row-modal-details-link"
+                        class="btn btn-sm btn-primary mr-2 d-none"
+                        href="#"
+                        data-toggle="tooltip"
+                        title="Abrir página de detalhes"
+                        aria-label="Abrir página de detalhes"
+                    >
+                        <i class="fas fa-external-link-alt mr-1"></i>Abrir detalhes
+                    </a>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/min/moment.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/locale/pt-br.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tempusdominus-bootstrap-4@5.39.2/build/js/tempusdominus-bootstrap-4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/i18n/pt-BR.min.js"></script>
+<script src="{% static 'js/adminlte-custom-file.js' %}"></script>
+<script src="{% static 'js/adminlte-datepicker.js' %}"></script>
+<script src="{% static 'js/adminlte-select2.js' %}"></script>
+<script src="{% static 'js/breadcrumbs.js' %}"></script>
+<script src="{% static 'js/theme-toggle.js' %}"></script>
+<script src="{% static 'js/session-timeout.js' %}"></script>
+<script src="{% static 'js/sgp-ui-standards.js' %}?v=20260329a"></script>
+<script>
+    window.SGPBreadcrumbsConfig = {
+        homeUrl: "{% url 'core:home' %}",
+        estruturaUrl: "{% url 'core:home' %}",
+        cadastroUrl: "{% url 'core:home' %}",
+        perfilUrl: "{% url 'core:home' %}",
+        acessoHomeUrl: "{% url 'acesso:home' %}",
+        acessoGroupsUrl: "{% url 'acesso:group-list' %}",
+        acessoUsersUrl: "{% url 'acesso:user-list' %}",
+        cargosDashboardUrl: "{% url 'cargos:cargo-dashboard' %}",
+        cargosUrl: "{% url 'cargos:cargo-list' %}",
+        unidadesDashboardUrl: "{% url 'unidades:unidade-dashboard' %}",
+        unidadesUrl: "{% url 'unidades:unidade-list' %}",
+        usuariosUrl: "{% url 'usuarios:usuario-list' %}",
+        meuPerfilUrl: "{% url 'usuarios:meu-perfil' %}",
+        auditoriaUrl: "{% url 'auditoria:event-list' %}"
+    };
+
+    if (window.SGPThemeToggle) {
+        window.SGPThemeToggle.init();
+    }
+
+    if (window.SGPCustomFileInput) {
+        window.SGPCustomFileInput.bind();
+    }
+
+    if (window.SGPDatePicker) {
+        window.SGPDatePicker.bind();
+    }
+
+    if (window.SGPSelect2) {
+        window.SGPSelect2.bind();
+    }
+
+    if (window.jQuery) {
+        window.jQuery(function () {
+            if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                window.SGPUIStandards.refreshTooltips(document);
+            } else {
+                window.jQuery('[data-toggle="tooltip"]').tooltip({ container: "body", boundary: "window" });
+            }
+        });
+    }
+
+    if (window.SGPBreadcrumbs) {
+        window.SGPBreadcrumbs.init();
+    }
+
+    if (window.SGPSessionTimeout) {
+        window.SGPSessionTimeout.bind();
+    }
+
+    (function () {
+        const modalEl = document.getElementById("sgp-list-row-modal");
+        if (!modalEl || !window.jQuery) return;
+
+        const dialogEl = modalEl.querySelector(".sgp-list-row-modal-dialog");
+        const modalTitleEl = document.getElementById("sgp-list-row-modal-label");
+        const modalBodyEl = document.getElementById("sgp-list-row-modal-body");
+        const detailsLinkEl = document.getElementById("sgp-list-row-modal-details-link");
+        const ignoredHeaders = new Set(["#", "acoes", "ações"]);
+        const interactiveSelector = "a, button, input, select, textarea, label, [data-toggle], [data-dismiss]";
+        const rowModalIgnoreSelector = "[data-row-modal-ignore], [data-row-modal-ignore='true']";
+        const dialogSizeClasses = [
+            "sgp-list-row-modal-dialog--compact",
+            "sgp-list-row-modal-dialog--regular",
+            "sgp-list-row-modal-dialog--wide",
+        ];
+        const payloadCache = new Map();
+
+        const normalize = function (value) {
+            return (value || "")
+                .toString()
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        };
+
+        const escapeHtml = function (value) {
+            return (value || "")
+                .toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        };
+
+        const collectHeaders = function (table) {
+            return Array.from(table.querySelectorAll("thead th")).map((th, index) => ({
+                index: index,
+                label: (th.textContent || "").replace(/\s+/g, " ").trim(),
+                normalized: normalize(th.textContent),
+            }));
+        };
+
+        const decodeBase64Json = function (encodedValue) {
+            if (!encodedValue) return null;
+            const binary = window.atob(encodedValue);
+            const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+            const decoded = new TextDecoder("utf-8").decode(bytes);
+            return JSON.parse(decoded);
+        };
+
+        const buildDetailsMarkup = function (row, headers) {
+            const cells = Array.from(row.querySelectorAll("td"));
+            const lines = [];
+
+            headers.forEach((header) => {
+                if (!header.label || ignoredHeaders.has(header.normalized)) return;
+                const cell = cells[header.index];
+                if (!cell) return;
+                const value = (cell.textContent || "").replace(/\s+/g, " ").trim();
+                if (!value || value === "--") return;
+                lines.push(
+                    "<tr>" +
+                    "<th style='width: 240px; white-space: nowrap;'>" + escapeHtml(header.label) + "</th>" +
+                    "<td>" + escapeHtml(value) + "</td>" +
+                    "</tr>"
+                );
+            });
+
+            if (!lines.length) {
+                return "<p class='text-muted mb-0'>Sem dados detalhados para exibição.</p>";
+            }
+
+            return (
+                "<div class='table-responsive'>" +
+                "<table class='table table-sm table-hover mb-0'>" +
+                "<tbody>" + lines.join("") + "</tbody>" +
+                "</table>" +
+                "</div>"
+            );
+        };
+
+        const buildPayloadMarkup = function (payload) {
+            const sections = Array.isArray(payload && payload.sections) ? payload.sections : [];
+            if (!sections.length) {
+                return "<p class='text-muted mb-0'>Sem dados detalhados para exibição.</p>";
+            }
+
+            const sectionMarkup = sections.map((section) => {
+                const title = escapeHtml(section && section.title ? section.title : "Detalhes");
+                const fields = Array.isArray(section && section.fields) ? section.fields : [];
+                const fieldsMarkup = fields.map((field) => {
+                    const label = escapeHtml(field && field.label ? field.label : "--");
+                    const valueRaw = field && field.value !== undefined && field.value !== null ? String(field.value) : "--";
+                    const multiline = Boolean(field && field.multiline);
+                    const renderHtml = Boolean(field && field.render_html);
+                    const fullWidth = Boolean(field && field.full_width);
+                    const valueHtml = renderHtml
+                        ? valueRaw
+                        : (multiline ? escapeHtml(valueRaw).replace(/\n/g, "<br>") : escapeHtml(valueRaw));
+                    const fieldClasses = [
+                        "sgp-row-modal-field",
+                        fullWidth ? "sgp-row-modal-field--full" : "",
+                    ].join(" ").trim();
+                    const valueClasses = [
+                        "sgp-row-modal-value",
+                        multiline ? "sgp-row-modal-value--multiline" : "",
+                        renderHtml ? "sgp-row-modal-value--html" : "",
+                    ].join(" ").trim();
+                    return (
+                        "<article class='" + fieldClasses + "'>" +
+                        "<h6 class='sgp-row-modal-label'>" + label + "</h6>" +
+                        "<div class='" + valueClasses + "'>" + valueHtml + "</div>" +
+                        "</article>"
+                    );
+                }).join("");
+
+                return (
+                    "<section class='sgp-row-modal-section'>" +
+                    "<header class='sgp-row-modal-section-title'>" + title + "</header>" +
+                    "<div class='sgp-row-modal-grid'>" + fieldsMarkup + "</div>" +
+                    "</section>"
+                );
+            }).join("");
+
+            return "<div class='sgp-row-modal-layout'>" + sectionMarkup + "</div>";
+        };
+
+        const applyDialogSize = function (sizeKey) {
+            if (!dialogEl) return;
+            dialogEl.classList.remove(...dialogSizeClasses);
+            if (sizeKey === "compact") {
+                dialogEl.classList.add("sgp-list-row-modal-dialog--compact");
+                return;
+            }
+            if (sizeKey === "wide") {
+                dialogEl.classList.add("sgp-list-row-modal-dialog--wide");
+                return;
+            }
+            dialogEl.classList.add("sgp-list-row-modal-dialog--regular");
+        };
+
+        const inferDialogSizeFromPayload = function (payload) {
+            const sections = Array.isArray(payload && payload.sections) ? payload.sections : [];
+            let fieldCount = 0;
+            let fullWidthCount = 0;
+            let multilineCount = 0;
+            let maxValueLength = 0;
+
+            sections.forEach((section) => {
+                const fields = Array.isArray(section && section.fields) ? section.fields : [];
+                fields.forEach((field) => {
+                    fieldCount += 1;
+                    const isFullWidth = Boolean(field && field.full_width);
+                    const isMultiline = Boolean(field && field.multiline);
+                    if (isFullWidth) fullWidthCount += 1;
+                    if (isMultiline) multilineCount += 1;
+                    const valueText = field && field.value !== undefined && field.value !== null ? String(field.value) : "";
+                    if (valueText.length > maxValueLength) maxValueLength = valueText.length;
+                });
+            });
+
+            if (fieldCount <= 6 && fullWidthCount <= 1 && multilineCount === 0 && maxValueLength <= 90) {
+                return "compact";
+            }
+            if (fieldCount >= 14 || fullWidthCount >= 5 || multilineCount >= 3 || maxValueLength >= 260) {
+                return "wide";
+            }
+            return "regular";
+        };
+
+        const inferDialogSizeFromRow = function (row, headers) {
+            const cells = Array.from(row.querySelectorAll("td"));
+            let valueCount = 0;
+            let maxValueLength = 0;
+
+            headers.forEach((header) => {
+                if (!header.label || ignoredHeaders.has(header.normalized)) return;
+                const cell = cells[header.index];
+                if (!cell) return;
+                const value = (cell.textContent || "").replace(/\s+/g, " ").trim();
+                if (!value || value === "--") return;
+                valueCount += 1;
+                if (value.length > maxValueLength) maxValueLength = value.length;
+            });
+
+            if (valueCount <= 4 && maxValueLength <= 80) return "compact";
+            if (valueCount >= 8 || maxValueLength >= 140) return "wide";
+            return "regular";
+        };
+
+        const openRowModal = async function (context) {
+            const table = context && context.table ? context.table : null;
+            const row = context && context.row ? context.row : null;
+            const fallbackTitle = (context && context.fallbackTitle)
+                || (table && table.getAttribute("data-row-modal-title"))
+                || "Detalhes do registro";
+            const detailsUrl = (context && context.detailsUrl)
+                || (row && row.getAttribute("data-detail-url"))
+                || "";
+            const payloadB64 = (context && context.payloadB64)
+                || (row && row.getAttribute("data-row-modal-payload-b64"));
+            const payloadUrl = (context && context.payloadUrl)
+                || (row && row.getAttribute("data-row-modal-payload-url"))
+                || "";
+            let payload = null;
+            let resolvedDetailsUrl = detailsUrl;
+
+            if (payloadUrl && !payloadCache.has(payloadUrl)) {
+                modalTitleEl.textContent = fallbackTitle;
+                applyDialogSize("compact");
+                modalBodyEl.innerHTML = "<p class='text-muted mb-0'>Carregando detalhes...</p>";
+                detailsLinkEl.setAttribute("href", "#");
+                detailsLinkEl.classList.add("d-none");
+                window.jQuery(modalEl).modal("show");
+            }
+
+            if (payloadUrl) {
+                const cachedPayload = payloadCache.get(payloadUrl);
+                if (cachedPayload) {
+                    payload = cachedPayload.payload;
+                    resolvedDetailsUrl = cachedPayload.detailUrl || resolvedDetailsUrl;
+                } else {
+                    try {
+                        const response = await window.fetch(payloadUrl, {
+                            method: "GET",
+                            headers: {
+                                "X-Requested-With": "XMLHttpRequest",
+                            },
+                            credentials: "same-origin",
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            const responsePayloadB64 = data && data.payload_b64 ? data.payload_b64 : "";
+                            payload = responsePayloadB64 ? decodeBase64Json(responsePayloadB64) : null;
+                            resolvedDetailsUrl = (data && data.detail_url) || resolvedDetailsUrl;
+                            payloadCache.set(payloadUrl, {
+                                payload: payload,
+                                detailUrl: resolvedDetailsUrl,
+                            });
+                        }
+                    } catch (error) {
+                        payload = null;
+                    }
+                }
+            }
+
+            if (!payload && payloadB64) {
+                try {
+                    payload = decodeBase64Json(payloadB64);
+                } catch (error) {
+                    payload = null;
+                }
+            }
+
+            modalTitleEl.textContent = payload && payload.title ? payload.title : fallbackTitle;
+            if (payload) {
+                applyDialogSize(inferDialogSizeFromPayload(payload));
+                modalBodyEl.innerHTML = buildPayloadMarkup(payload);
+            } else if (table && row) {
+                const headers = collectHeaders(table);
+                applyDialogSize(inferDialogSizeFromRow(row, headers));
+                modalBodyEl.innerHTML = buildDetailsMarkup(row, headers);
+            } else {
+                applyDialogSize("compact");
+                modalBodyEl.innerHTML = "<p class='text-muted mb-0'>Sem dados detalhados para exibição.</p>";
+            }
+
+            if (resolvedDetailsUrl) {
+                detailsLinkEl.setAttribute("href", resolvedDetailsUrl);
+                detailsLinkEl.classList.remove("d-none");
+            } else {
+                detailsLinkEl.setAttribute("href", "#");
+                detailsLinkEl.classList.add("d-none");
+            }
+
+            window.jQuery(modalEl).modal("show");
+        };
+
+        const bindRow = function (table, row) {
+            row.style.cursor = "pointer";
+            if (!row.hasAttribute("tabindex")) {
+                row.setAttribute("tabindex", "0");
+            }
+            if (!row.hasAttribute("role")) {
+                row.setAttribute("role", "button");
+            }
+            if (!row.hasAttribute("aria-label")) {
+                row.setAttribute("aria-label", "Exibir detalhes do registro selecionado");
+            }
+
+            const resolveTargetElement = function (event) {
+                const rawTarget = event.target;
+                if (!rawTarget) return null;
+                if (rawTarget instanceof Element) return rawTarget;
+                if (rawTarget.parentElement instanceof Element) return rawTarget.parentElement;
+                return null;
+            };
+
+            const shouldIgnoreRowModalFromEvent = function (event) {
+                const targetEl = resolveTargetElement(event);
+                if (!targetEl) return false;
+                if (targetEl.closest(interactiveSelector)) return true;
+                if (targetEl.closest(rowModalIgnoreSelector)) return true;
+                return false;
+            };
+
+            row.addEventListener("click", function (event) {
+                if (shouldIgnoreRowModalFromEvent(event)) return;
+                openRowModal({ table: table, row: row });
+            });
+
+            row.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                if (shouldIgnoreRowModalFromEvent(event)) return;
+                event.preventDefault();
+                openRowModal({ table: table, row: row });
+            });
+        };
+
+        const bindTrigger = function (trigger) {
+            const openFromTrigger = function (event) {
+                if (event) {
+                    if (event.type === "click") {
+                        event.preventDefault();
+                    }
+                    event.stopPropagation();
+                }
+
+                const row = trigger.closest("tr");
+                const table = trigger.closest("table");
+                openRowModal({
+                    table: table,
+                    row: row,
+                    fallbackTitle: trigger.getAttribute("data-row-modal-title") || "",
+                    detailsUrl: trigger.getAttribute("data-detail-url") || "",
+                    payloadB64: trigger.getAttribute("data-row-modal-payload-b64") || "",
+                    payloadUrl: trigger.getAttribute("data-row-modal-payload-url") || "",
+                });
+            };
+
+            trigger.addEventListener("click", openFromTrigger);
+            trigger.addEventListener("keydown", function (event) {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                openFromTrigger(event);
+            });
+        };
+
+        const tables = document.querySelectorAll("table.js-list-row-modal-table");
+        tables.forEach((table) => {
+            const rows = table.querySelectorAll("tbody tr.js-list-row-modal-trigger");
+            rows.forEach((row) => bindRow(table, row));
+        });
+
+        const triggers = document.querySelectorAll("[data-row-modal-trigger='true']");
+        triggers.forEach((trigger) => bindTrigger(trigger));
+    })();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>
+

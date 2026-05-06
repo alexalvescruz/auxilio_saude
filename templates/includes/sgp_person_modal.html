@@ -1,0 +1,401 @@
+{# Modal reutilizável de resumo de dados de usuário (sgp-person-link + data-person-*). #}
+
+{# ===== MODAL HTML ===== #}
+<div
+    class="modal fade"
+    id="sgp-person-modal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="sgp-person-modal-label"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered sgp-person-modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sgp-person-modal-label">
+                    <i class="fas fa-user-circle text-primary mr-1"></i>Dados do usuário
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="sgp-person-card">
+                    <div class="sgp-person-avatar-wrap">
+                        <img id="sgp-person-photo" class="sgp-person-avatar d-none" src="" alt="Foto do usuário">
+                        <div id="sgp-person-photo-fallback" class="sgp-person-avatar-fallback">--</div>
+                    </div>
+                    <div class="sgp-person-details">
+                        <h6 id="sgp-person-nome" class="sgp-person-name">--</h6>
+                        <div class="sgp-person-grid">
+                            <div class="sgp-person-tile">
+                                <span class="sgp-person-label"><i class="fas fa-id-card"></i>Matrícula</span>
+                                <strong id="sgp-person-matricula">--</strong>
+                            </div>
+                            <div class="sgp-person-tile">
+                                <span class="sgp-person-label"><i class="fas fa-sign-in-alt"></i>Login</span>
+                                <strong id="sgp-person-login-ad">--</strong>
+                            </div>
+                            <div class="sgp-person-tile">
+                                <span class="sgp-person-label"><i class="fas fa-briefcase"></i>Cargo</span>
+                                <strong id="sgp-person-cargo">--</strong>
+                            </div>
+                            <div class="sgp-person-tile">
+                                <span class="sgp-person-label"><i class="fas fa-building"></i>Unidade</span>
+                                <strong id="sgp-person-unidade">--</strong>
+                            </div>
+                            <div class="sgp-person-tile sgp-person-tile--full">
+                                <span class="sgp-person-label"><i class="fas fa-envelope"></i>E-mail corporativo</span>
+                                <strong id="sgp-person-email-corporativo">--</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ===== CSS ===== #}
+<style>
+    .sgp-person-modal-dialog {
+        max-width: min(92vw, 740px);
+    }
+
+    #sgp-person-modal .modal-content {
+        border: 1px solid #d5e2ee;
+        box-shadow: 0 1rem 2.3rem rgba(16, 49, 80, .16);
+        border-radius: .8rem;
+        overflow: hidden;
+    }
+
+    #sgp-person-modal .modal-header {
+        background: linear-gradient(110deg, #eef4fb 0%, #ddeaf7 100%);
+        border-bottom: 1px solid #c8d9ed;
+        padding: .9rem 1rem;
+    }
+
+    #sgp-person-modal .modal-title {
+        font-weight: 700;
+        color: #1a3d6b;
+        letter-spacing: .01em;
+    }
+
+    .sgp-person-card {
+        display: grid;
+        grid-template-columns: 116px minmax(0, 1fr);
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    @media (max-width: 480px) {
+        .sgp-person-card {
+            grid-template-columns: 1fr;
+        }
+        .sgp-person-avatar-wrap {
+            flex-direction: row !important;
+            justify-content: flex-start !important;
+        }
+    }
+
+    .sgp-person-avatar-wrap {
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        gap: .55rem;
+    }
+
+    .sgp-person-avatar {
+        width: 104px;
+        height: 104px;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 2px solid #c8d9ed;
+        box-shadow: 0 .18rem .5rem rgba(15, 45, 78, .18);
+    }
+
+    .sgp-person-avatar-fallback {
+        width: 104px;
+        height: 104px;
+        border-radius: 999px;
+        border: 2px solid #c8d9ed;
+        background: linear-gradient(180deg, #f0f6ff 0%, #dce9f8 100%);
+        color: #3a5a80;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: .03em;
+    }
+
+    .sgp-person-details {
+        min-width: 0;
+    }
+
+    .sgp-person-name {
+        margin: .05rem 0 .7rem;
+        font-size: 1.08rem;
+        line-height: 1.3;
+        color: #102b45;
+        font-weight: 700;
+        word-break: break-word;
+    }
+
+    .sgp-person-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .58rem;
+    }
+
+    .sgp-person-tile {
+        border: 1px solid #ccdaf0;
+        background: linear-gradient(180deg, #f8fbff 0%, #edf3fb 100%);
+        border-radius: .58rem;
+        padding: .5rem .58rem;
+        min-height: 58px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .sgp-person-tile--full {
+        grid-column: 1 / -1;
+        min-height: auto;
+    }
+
+    .sgp-person-label {
+        display: inline-flex;
+        align-items: center;
+        gap: .33rem;
+        font-size: .76rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        color: #5c6f82;
+        font-weight: 700;
+    }
+
+    .sgp-person-label i {
+        font-size: .72rem;
+        width: .85rem;
+        text-align: center;
+        color: #2a62a8;
+    }
+
+    .sgp-person-tile strong {
+        color: #1f3246;
+        font-size: .89rem;
+        word-break: break-word;
+        line-height: 1.3;
+        margin-top: .18rem;
+    }
+
+    .sgp-person-link {
+        border: 0;
+        background: transparent;
+        padding: 0;
+        margin: 0;
+        color: #1f77b4;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+        cursor: pointer;
+        line-height: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .sgp-person-link:hover,
+    .sgp-person-link:focus {
+        color: #11507a;
+        outline: none;
+        text-decoration: underline;
+    }
+
+    body.dark-mode .sgp-person-link {
+        color: #7ec8f0;
+    }
+
+    body.dark-mode .sgp-person-link:hover,
+    body.dark-mode .sgp-person-link:focus {
+        color: #a8dafc;
+    }
+
+    body.dark-mode #sgp-person-modal .modal-content {
+        background: #16222d;
+        border-color: #355066;
+        color: #d7e4f1;
+        box-shadow: 0 1rem 2.3rem rgba(0, 0, 0, .45);
+    }
+
+    body.dark-mode #sgp-person-modal .modal-header {
+        background: linear-gradient(110deg, #1b2d3d 0%, #223a4f 100%);
+        border-bottom-color: #355066;
+    }
+
+    body.dark-mode #sgp-person-modal .modal-footer {
+        border-top-color: #355066;
+    }
+
+    body.dark-mode #sgp-person-modal .modal-title {
+        color: #d7e9fb;
+    }
+
+    body.dark-mode #sgp-person-modal .close {
+        color: #d7e4f1;
+        text-shadow: none;
+        opacity: .9;
+    }
+
+    body.dark-mode #sgp-person-modal .close:hover {
+        color: #ffffff;
+    }
+
+    body.dark-mode .sgp-person-name {
+        color: #e5f0fb;
+    }
+
+    body.dark-mode .sgp-person-avatar {
+        border-color: #466482;
+        box-shadow: 0 .2rem .6rem rgba(0, 0, 0, .45);
+    }
+
+    body.dark-mode .sgp-person-avatar-fallback {
+        border-color: #466482;
+        background: linear-gradient(180deg, #25394c 0%, #1f3242 100%);
+        color: #d2e5f8;
+    }
+
+    body.dark-mode .sgp-person-tile {
+        border-color: #3f5b75;
+        background: linear-gradient(180deg, #213447 0%, #1a2d3e 100%);
+    }
+
+    body.dark-mode .sgp-person-label {
+        color: #adc4db;
+    }
+
+    body.dark-mode .sgp-person-label i {
+        color: #7ec8f0;
+    }
+
+    body.dark-mode .sgp-person-tile strong {
+        color: #e3eef9;
+    }
+</style>
+
+{# ===== JS ===== #}
+<script>
+    (function () {
+        var initialized = false;
+        var modalEl = null;
+        var photoEl = null;
+        var photoFallbackEl = null;
+        var nomeEl = null;
+        var matriculaEl = null;
+        var loginAdEl = null;
+        var cargoEl = null;
+        var unidadeEl = null;
+        var emailEl = null;
+
+        var toInitials = function (name) {
+            var clean = (name || "").trim();
+            if (!clean) return "--";
+            var parts = clean.split(/\s+/).filter(Boolean);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        };
+
+        var setText = function (el, val) {
+            if (!el) return;
+            el.textContent = (val || "").trim() || "--";
+        };
+
+        var fill = function (trigger) {
+            var nome = trigger.getAttribute("data-person-nome") || "";
+            var matricula = trigger.getAttribute("data-person-matricula") || "";
+            var loginAd = trigger.getAttribute("data-person-login-ad") || "";
+            var email = trigger.getAttribute("data-person-email-corporativo") || "";
+            var cargo = trigger.getAttribute("data-person-cargo") || "";
+            var unidadeSigla = trigger.getAttribute("data-person-unidade-sigla") || "";
+            var unidadeNome = trigger.getAttribute("data-person-unidade-nome-completo") || "";
+            var fotoUrl = trigger.getAttribute("data-person-foto-url") || "";
+            var unidadeExibicao = (unidadeSigla || "").trim() || unidadeNome;
+
+            setText(nomeEl, nome);
+            setText(matriculaEl, matricula);
+            setText(loginAdEl, loginAd);
+            setText(cargoEl, cargo);
+            setText(unidadeEl, unidadeExibicao);
+            setText(emailEl, email);
+
+            if (fotoUrl && photoEl) {
+                photoEl.src = fotoUrl;
+                photoEl.classList.remove("d-none");
+                if (photoFallbackEl) photoFallbackEl.classList.add("d-none");
+            } else {
+                if (photoEl) { photoEl.classList.add("d-none"); photoEl.removeAttribute("src"); }
+                if (photoFallbackEl) {
+                    photoFallbackEl.textContent = toInitials(nome);
+                    photoFallbackEl.classList.remove("d-none");
+                }
+            }
+        };
+
+        var bindTriggers = function (root) {
+            var scope = root || document;
+            scope.querySelectorAll(".sgp-person-link, .workflow-step-person-link").forEach(function (trigger) {
+                if (trigger.dataset.sgpPersonBound) return;
+                trigger.dataset.sgpPersonBound = "1";
+                trigger.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fill(trigger);
+                    window.jQuery(modalEl).modal({ backdrop: true, keyboard: true, show: true });
+                });
+                trigger.addEventListener("keydown", function (e) {
+                    if (e.key !== "Enter" && e.key !== " ") return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    fill(trigger);
+                    window.jQuery(modalEl).modal({ backdrop: true, keyboard: true, show: true });
+                });
+            });
+        };
+
+        var init = function () {
+            if (initialized || !window.jQuery) return;
+            modalEl = document.getElementById("sgp-person-modal");
+            if (!modalEl) return;
+
+            photoEl = document.getElementById("sgp-person-photo");
+            photoFallbackEl = document.getElementById("sgp-person-photo-fallback");
+            nomeEl = document.getElementById("sgp-person-nome");
+            matriculaEl = document.getElementById("sgp-person-matricula");
+            loginAdEl = document.getElementById("sgp-person-login-ad");
+            cargoEl = document.getElementById("sgp-person-cargo");
+            unidadeEl = document.getElementById("sgp-person-unidade");
+            emailEl = document.getElementById("sgp-person-email-corporativo");
+
+            bindTriggers(document);
+            window.SGPPersonModal = window.SGPPersonModal || {};
+            window.SGPPersonModal.bind = bindTriggers;
+            initialized = true;
+        };
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init, { once: true });
+        } else {
+            init();
+        }
+        window.addEventListener("load", init, { once: true });
+    })();
+</script>

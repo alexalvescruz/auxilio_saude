@@ -1,0 +1,796 @@
+{% extends "base.html" %}
+
+{% block title %}Painel de Unidades | Governança{% endblock %}
+{% block breadcrumbs %}Unidades / Painel{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_unidade_list %}
+            <a href="{% url 'unidades:unidade-list' %}">Unidades</a>
+        {% else %}
+            Unidades
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Painel</li>
+{% endblock %}
+{% block hero_title %}Painel de Unidades{% endblock %}
+{% block hero_subtitle %}Indicadores institucionais para acompanhamento das unidades administrativas.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if total_unidades %}
+            <a href="{{ card_links.total_unidades }}" class="small-box bg-info text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-info text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ total_unidades }}</h3>
+                    <p>Total de unidades</p>
+                </div>
+                <div class="icon"><i class="fas fa-building"></i></div>
+                <div class="small-box-footer">{% if total_unidades %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if total_unidades %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if active_unidades %}
+            <a href="{{ card_links.unidades_ativas }}" class="small-box bg-success text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-success text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ active_unidades }}</h3>
+                    <p>Unidades ativas</p>
+                </div>
+                <div class="icon"><i class="fas fa-check-circle"></i></div>
+                <div class="small-box-footer">{% if active_unidades %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if active_unidades %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if inactive_unidades %}
+            <a href="{{ card_links.unidades_inativas }}" class="small-box bg-danger text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-danger text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ inactive_unidades }}</h3>
+                    <p>Unidades inativas</p>
+                </div>
+                <div class="icon"><i class="fas fa-times-circle"></i></div>
+                <div class="small-box-footer">{% if inactive_unidades %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if inactive_unidades %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if unidades_com_funcionarios %}
+            <a href="{{ card_links.unidades_com_funcionarios }}" class="small-box bg-primary text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-primary text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ unidades_com_funcionarios }}</h3>
+                    <p>Com funcionários</p>
+                </div>
+                <div class="icon"><i class="fas fa-users"></i></div>
+                <div class="small-box-footer">{% if unidades_com_funcionarios %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if unidades_com_funcionarios %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if unidades_sem_funcionarios %}
+            <a href="{{ card_links.unidades_sem_funcionarios }}" class="small-box bg-secondary text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-secondary text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ unidades_sem_funcionarios }}</h3>
+                    <p>Sem funcionários</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-slash"></i></div>
+                <div class="small-box-footer">{% if unidades_sem_funcionarios %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if unidades_sem_funcionarios %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-2 col-md-4 col-6">
+            {% if unidades_com_subunidades %}
+            <a href="{{ card_links.unidades_com_subunidades }}" class="small-box bg-warning text-white text-decoration-none">
+            {% else %}
+            <div class="small-box bg-warning text-white text-decoration-none">
+            {% endif %}
+                <div class="inner">
+                    <h3>{{ unidades_com_subunidades }}</h3>
+                    <p>Com subunidades</p>
+                </div>
+                <div class="icon"><i class="fas fa-sitemap"></i></div>
+                <div class="small-box-footer">{% if unidades_com_subunidades %}Ver lista <i class="fas fa-arrow-circle-right"></i>{% else %}Sem registros{% endif %}</div>
+            {% if unidades_com_subunidades %}
+            </a>
+            {% else %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-summary js-unidades-dashboard-card-paginated js-unidades-dashboard-unidades-por-grupo-card" data-page-size="5">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Unidades por grupo
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th class="text-left">Grupo</th>
+                            <th class="text-right" style="width: 140px;">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in unidades_por_grupo %}
+                            <tr class="js-unidades-dashboard-card-row">
+                                <td class="text-left">
+                                    {% if item.rows %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-link btn-sm p-0 align-baseline js-unidades-dashboard-trigger"
+                                            data-modal-id="{{ item.modal_id }}"
+                                            data-toggle="tooltip"
+                                            title="Exibir lista de unidades deste grupo"
+                                        >
+                                            {{ item.grupo }}
+                                        </button>
+                                    {% else %}
+                                        {{ item.grupo }}
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    {% if item.rows %}
+                                        <button
+                                            type="button"
+                                            class="btn btn-xs btn-info js-unidades-dashboard-trigger"
+                                            data-modal-id="{{ item.modal_id }}"
+                                            data-toggle="tooltip"
+                                            title="Exibir lista de unidades deste grupo"
+                                        >
+                                            {{ item.total }}
+                                        </button>
+                                    {% else %}
+                                        <span class="badge badge-secondary">0</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted py-4">Sem dados consolidados.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">Exibindo 0 a 0 de 0 registros</small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-unidades-dashboard-card-pager">
+                        <nav aria-label="Paginação de unidades por grupo" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-audit js-unidades-dashboard-card-paginated js-unidades-dashboard-indicadores-card" data-page-size="5">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-business-time mr-1"></i>Indicadores institucionais
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Indicador</th>
+                            <th class="text-right" style="width: 140px;">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr class="js-unidades-dashboard-card-row">
+                            <td>Unidades ativas</td>
+                            <td class="text-right">
+                                {% if indicadores_ativas_rows %}
+                                    <button type="button" class="btn btn-xs btn-success js-unidades-dashboard-trigger" data-modal-id="unidadesIndicadoresAtivasModal" data-toggle="tooltip" title="Exibir lista de unidades ativas">{{ active_unidades }}</button>
+                                {% else %}
+                                    <span class="badge badge-secondary">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr class="js-unidades-dashboard-card-row">
+                            <td>Unidades inativas</td>
+                            <td class="text-right">
+                                {% if indicadores_inativas_rows %}
+                                    <button type="button" class="btn btn-xs btn-danger js-unidades-dashboard-trigger" data-modal-id="unidadesIndicadoresInativasModal" data-toggle="tooltip" title="Exibir lista de unidades inativas">{{ inactive_unidades }}</button>
+                                {% else %}
+                                    <span class="badge badge-secondary">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr class="js-unidades-dashboard-card-row">
+                            <td>Com funcionários</td>
+                            <td class="text-right">
+                                {% if indicadores_com_funcionarios_rows %}
+                                    <button type="button" class="btn btn-xs btn-primary js-unidades-dashboard-trigger" data-modal-id="unidadesIndicadoresComFuncionariosModal" data-toggle="tooltip" title="Exibir lista de unidades com funcionários">{{ unidades_com_funcionarios }}</button>
+                                {% else %}
+                                    <span class="badge badge-secondary">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr class="js-unidades-dashboard-card-row">
+                            <td>Com subunidades</td>
+                            <td class="text-right">
+                                {% if indicadores_com_subunidades_rows %}
+                                    <button type="button" class="btn btn-xs btn-warning js-unidades-dashboard-trigger" data-modal-id="unidadesIndicadoresComSubunidadesModal" data-toggle="tooltip" title="Exibir lista de unidades com subunidades">{{ unidades_com_subunidades }}</button>
+                                {% else %}
+                                    <span class="badge badge-secondary">0</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">Exibindo 0 a 0 de 0 registros</small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-unidades-dashboard-card-pager">
+                        <nav aria-label="Paginação de indicadores institucionais" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% for item in unidades_por_grupo %}
+        <div
+        class="modal fade workflow-modal-template group-detail-modal js-unidades-dashboard-modal"
+            id="{{ item.modal_id }}"
+            data-page-size="5"
+            tabindex="-1"
+            role="dialog"
+            aria-labelledby="{{ item.modal_label_id }}"
+            aria-hidden="true"
+        >
+            <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="{{ item.modal_label_id }}">Unidades por grupo: {{ item.grupo }}</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Fechar">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body p-0">
+                        {% include "unidades/partials/_unidade_dashboard_rows_table.html" with rows=item.rows %}
+                    </div>
+                    <div class="modal-footer d-flex align-items-center justify-content-between flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0 js-page-summary">
+                            Exibindo {% if item.rows|length > 0 %}1{% else %}0{% endif %} a {% if item.rows|length > 5 %}5{% else %}{{ item.rows|length }}{% endif %} de {{ item.rows|length }} registros
+                        </small>
+                        {% include "unidades/partials/_dashboard_modal_pager.html" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    {% include "unidades/partials/_unidade_dashboard_modal.html" with modal_id="unidadesIndicadoresAtivasModal" modal_label_id="unidadesIndicadoresAtivasLabel" modal_title="Unidades ativas" rows=indicadores_ativas_rows %}
+    {% include "unidades/partials/_unidade_dashboard_modal.html" with modal_id="unidadesIndicadoresInativasModal" modal_label_id="unidadesIndicadoresInativasLabel" modal_title="Unidades inativas" rows=indicadores_inativas_rows %}
+    {% include "unidades/partials/_unidade_dashboard_modal.html" with modal_id="unidadesIndicadoresComFuncionariosModal" modal_label_id="unidadesIndicadoresComFuncionariosLabel" modal_title="Unidades com funcionários" rows=indicadores_com_funcionarios_rows %}
+    {% include "unidades/partials/_unidade_dashboard_modal.html" with modal_id="unidadesIndicadoresComSubunidadesModal" modal_label_id="unidadesIndicadoresComSubunidadesLabel" modal_title="Unidades com subunidades" rows=indicadores_com_subunidades_rows %}
+
+    <div class="row">
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-guidance js-unidades-dashboard-card-paginated js-unidades-dashboard-top-funcionarios-card" data-page-size="5">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-users mr-1"></i>Top unidades com mais funcionários
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes completos da unidade">
+                        <thead>
+                        <tr>
+                            <th style="width: 70px;">#</th>
+                            <th>Unidade</th>
+                            <th style="width: 130px;">Grupo</th>
+                            <th style="width: 120px;">Status</th>
+                            <th style="width: 140px;">Funcionários</th>
+                            <th style="width: 140px;">Subunidades</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in top_unidades_funcionarios %}
+                            <tr
+                                class="js-unidades-dashboard-card-row js-list-row-modal-trigger"
+                                data-detail-url="{% url 'unidades:unidade-detail' item.id %}"
+                                data-row-modal-payload-url="{{ item.row_modal_payload_url }}"
+                            >
+                                <td class="text-muted">{{ forloop.counter }}</td>
+                                <td><a href="{% url 'unidades:unidade-detail' item.id %}">{{ item.descricao }}</a></td>
+                                <td>{{ item.grupo }}</td>
+                                <td><span class="badge badge-{{ item.status_badge }}">{{ item.status }}</span></td>
+                                <td><span class="badge badge-primary">{{ item.funcionarios_count }}</span></td>
+                                <td><span class="badge badge-info">{{ item.subunidades_count }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Não há unidades com funcionários vinculados no momento.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">Exibindo 0 a 0 de 0 registros</small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-unidades-dashboard-card-pager">
+                        <nav aria-label="Paginação de top unidades com mais funcionários" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 col-12">
+            <div class="card card-outline card-identity-guidance js-unidades-dashboard-card-paginated js-unidades-dashboard-vinculos-recentes-card" data-page-size="5">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-clock mr-1"></i>Vínculos de funcionários mais recentes
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0 js-list-row-modal-table" data-row-modal-title="Detalhes completos da unidade">
+                        <thead>
+                        <tr>
+                            <th style="width: 70px;">#</th>
+                            <th>Unidade</th>
+                            <th style="width: 130px;">Grupo</th>
+                            <th style="width: 120px;">Status</th>
+                            <th style="width: 180px;">Última vinculação</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in vinculacoes_recentes %}
+                            <tr
+                                class="js-unidades-dashboard-card-row js-list-row-modal-trigger"
+                                data-detail-url="{% url 'unidades:unidade-detail' item.id %}"
+                                data-row-modal-payload-url="{{ item.row_modal_payload_url }}"
+                            >
+                                <td class="text-muted">{{ forloop.counter }}</td>
+                                <td><a href="{% url 'unidades:unidade-detail' item.id %}">{{ item.descricao }}</a></td>
+                                <td>{{ item.grupo }}</td>
+                                <td><span class="badge badge-{{ item.status_badge }}">{{ item.status }}</span></td>
+                                <td>{{ item.ultima_vinculacao_em|date:"d/m/Y H:i"|default:"--" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Não há vínculos recentes registrados.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer d-flex align-items-center justify-content-between flex-wrap">
+                    <small class="text-muted mb-2 mb-md-0 js-page-summary">Exibindo 0 a 0 de 0 registros</small>
+                    <div class="d-flex flex-wrap align-items-center ml-md-auto js-unidades-dashboard-card-pager">
+                        <nav aria-label="Paginação de vínculos de funcionários mais recentes" class="mb-2 mb-md-0 mr-md-2">
+                            <ul class="pagination pagination-sm m-0 js-modal-pagination">
+                                <li class="page-item js-page-item-first"><button type="button" class="page-link js-page-first" data-toggle="tooltip" title="Primeira página">««</button></li>
+                                <li class="page-item js-page-item-prev"><button type="button" class="page-link js-page-prev" data-toggle="tooltip" title="Página anterior">«</button></li>
+                                <li class="page-item js-page-item-next"><button type="button" class="page-link js-page-next" data-toggle="tooltip" title="Próxima página">»</button></li>
+                                <li class="page-item js-page-item-last"><button type="button" class="page-link js-page-last" data-toggle="tooltip" title="Última página">»»</button></li>
+                            </ul>
+                        </nav>
+                        <div class="input-group input-group-sm unidade-modal-page-input-group">
+                            <input type="number" class="form-control js-page-input" min="1" step="1" value="1" data-toggle="tooltip" title="Informe a página" aria-label="Ir para página">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-primary js-page-go" title="Ir para a página informada">Ir</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const mediaQuery = window.matchMedia("(min-width: 992px)");
+            let resizeObserver = null;
+            const cardPairs = [
+                [
+                    ".js-unidades-dashboard-unidades-por-grupo-card",
+                    ".js-unidades-dashboard-indicadores-card",
+                ],
+                [
+                    ".js-unidades-dashboard-top-funcionarios-card",
+                    ".js-unidades-dashboard-vinculos-recentes-card",
+                ],
+            ];
+
+            const syncCardPairHeight = function (firstSelector, secondSelector) {
+                const firstCard = document.querySelector(firstSelector);
+                const secondCard = document.querySelector(secondSelector);
+                if (!firstCard || !secondCard) return;
+
+                firstCard.style.height = "";
+                secondCard.style.height = "";
+                if (!mediaQuery.matches) return;
+                if (firstCard.classList.contains("collapsed-card")) return;
+                if (secondCard.classList.contains("collapsed-card")) return;
+
+                const maxHeight = Math.max(
+                    Math.ceil(firstCard.getBoundingClientRect().height),
+                    Math.ceil(secondCard.getBoundingClientRect().height)
+                );
+                if (!maxHeight) return;
+                firstCard.style.height = maxHeight + "px";
+                secondCard.style.height = maxHeight + "px";
+            };
+
+            const syncOverviewCardsHeight = function () {
+                cardPairs.forEach(function (pair) {
+                    syncCardPairHeight(pair[0], pair[1]);
+                });
+            };
+
+            const bindSync = function () {
+                syncOverviewCardsHeight();
+                window.addEventListener("resize", syncOverviewCardsHeight);
+
+                if ("ResizeObserver" in window) {
+                    const observedCards = document.querySelectorAll(
+                        ".js-unidades-dashboard-unidades-por-grupo-card, " +
+                        ".js-unidades-dashboard-indicadores-card, " +
+                        ".js-unidades-dashboard-top-funcionarios-card, " +
+                        ".js-unidades-dashboard-vinculos-recentes-card"
+                    );
+                    if (observedCards.length) {
+                        resizeObserver = new ResizeObserver(syncOverviewCardsHeight);
+                        observedCards.forEach(function (card) {
+                            resizeObserver.observe(card);
+                        });
+                    }
+                }
+
+                if (window.jQuery) {
+                    window.jQuery(document).on(
+                        "expanded.lte.cardwidget collapsed.lte.cardwidget",
+                        syncOverviewCardsHeight
+                    );
+                }
+            };
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", bindSync, { once: true });
+            } else {
+                bindSync();
+            }
+        })();
+    </script>
+    <script>
+        (function () {
+            const paginatedCards = document.querySelectorAll(".js-unidades-dashboard-card-paginated");
+            if (!paginatedCards.length) return;
+
+            const updateTooltip = function (element, text) {
+                if (!element) return;
+                element.setAttribute("title", text);
+                element.setAttribute("aria-label", text);
+                if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                    window.SGPUIStandards.refreshTooltips(element);
+                }
+            };
+
+            paginatedCards.forEach((card) => {
+                const rows = Array.from(card.querySelectorAll(".js-unidades-dashboard-card-row"));
+                const pagerEl = card.querySelector(".js-unidades-dashboard-card-pager");
+                const paginationEl = card.querySelector(".js-modal-pagination");
+                const firstItem = card.querySelector(".js-page-item-first");
+                const prevItem = card.querySelector(".js-page-item-prev");
+                const nextItem = card.querySelector(".js-page-item-next");
+                const lastItem = card.querySelector(".js-page-item-last");
+                const firstBtn = card.querySelector(".js-page-first");
+                const prevBtn = card.querySelector(".js-page-prev");
+                const nextBtn = card.querySelector(".js-page-next");
+                const lastBtn = card.querySelector(".js-page-last");
+                const goBtn = card.querySelector(".js-page-go");
+                const pageInput = card.querySelector(".js-page-input");
+                const pageSummary = card.querySelector(".js-page-summary");
+                const rawPageSize = parseInt(card.getAttribute("data-page-size") || "5", 10);
+                const pageSize = Number.isNaN(rawPageSize) || rawPageSize < 1 ? 5 : rawPageSize;
+                const totalRows = rows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const renderPageNumbers = function () {
+                    if (!paginationEl || !nextItem) return;
+                    paginationEl.querySelectorAll(".js-page-item-number").forEach((el) => el.remove());
+                    const start = Math.max(1, currentPage - 2);
+                    const end = Math.min(totalPages, currentPage + 2);
+                    for (let page = start; page <= end; page += 1) {
+                        const li = document.createElement("li");
+                        li.className = "page-item js-page-item-number" + (page === currentPage ? " active" : "");
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "page-link js-page-number";
+                        button.textContent = String(page);
+                        button.setAttribute("data-page", String(page));
+                        button.setAttribute("data-toggle", "tooltip");
+                        updateTooltip(button, "Ir para a página " + page);
+                        button.addEventListener("click", function () {
+                            currentPage = page;
+                            renderPage();
+                        });
+                        li.appendChild(button);
+                        paginationEl.insertBefore(li, nextItem);
+                    }
+                };
+
+                const renderPage = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    rows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    const visibleStart = totalRows ? start + 1 : 0;
+                    const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                    if (pageSummary) {
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                    if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                    if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                    if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                    if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                    if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                    if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                    renderPageNumbers();
+                };
+
+                if (pagerEl && totalRows <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; renderPage(); });
+                if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderPage(); });
+                if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); renderPage(); });
+                if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; renderPage(); });
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        renderPage();
+                    });
+                    pageInput.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            goBtn.click();
+                        }
+                    });
+                }
+
+                renderPage();
+            });
+        })();
+    </script>
+    <script>
+        (function () {
+            const triggers = document.querySelectorAll(".js-unidades-dashboard-trigger");
+            if (!triggers.length || !window.jQuery) return;
+
+            triggers.forEach((trigger) => {
+                const modalId = trigger.getAttribute("data-modal-id");
+                if (!modalId) return;
+                const modalEl = document.getElementById(modalId);
+                if (!modalEl) return;
+
+                const pageRows = Array.from(modalEl.querySelectorAll(".js-unidades-dashboard-row"));
+                const pagerEl = modalEl.querySelector(".js-unidades-dashboard-pager");
+                const paginationEl = modalEl.querySelector(".js-modal-pagination");
+                const firstItem = modalEl.querySelector(".js-page-item-first");
+                const prevItem = modalEl.querySelector(".js-page-item-prev");
+                const nextItem = modalEl.querySelector(".js-page-item-next");
+                const lastItem = modalEl.querySelector(".js-page-item-last");
+                const firstBtn = modalEl.querySelector(".js-page-first");
+                const prevBtn = modalEl.querySelector(".js-page-prev");
+                const nextBtn = modalEl.querySelector(".js-page-next");
+                const lastBtn = modalEl.querySelector(".js-page-last");
+                const goBtn = modalEl.querySelector(".js-page-go");
+                const pageInput = modalEl.querySelector(".js-page-input");
+                const pageSummary = modalEl.querySelector(".js-page-summary");
+                const pageSize = parseInt(modalEl.getAttribute("data-page-size") || "5", 10);
+                const totalRows = pageRows.length;
+                const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+                let currentPage = 1;
+
+                const updateTooltip = function (element, text) {
+                    if (!element) return;
+                    element.setAttribute("title", text);
+                    element.setAttribute("aria-label", text);
+                    if (window.SGPUIStandards && typeof window.SGPUIStandards.refreshTooltips === "function") {
+                        window.SGPUIStandards.refreshTooltips(element);
+                    }
+                };
+
+                const renderPageNumbers = function () {
+                    if (!paginationEl || !nextItem) return;
+                    paginationEl.querySelectorAll(".js-page-item-number").forEach((el) => el.remove());
+                    const start = Math.max(1, currentPage - 2);
+                    const end = Math.min(totalPages, currentPage + 2);
+                    for (let page = start; page <= end; page += 1) {
+                        const li = document.createElement("li");
+                        li.className = "page-item js-page-item-number" + (page === currentPage ? " active" : "");
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "page-link js-page-number";
+                        btn.textContent = String(page);
+                        btn.setAttribute("data-page", String(page));
+                        btn.setAttribute("data-toggle", "tooltip");
+                        updateTooltip(btn, "Ir para a página " + page);
+                        btn.addEventListener("click", function () {
+                            currentPage = page;
+                            renderPage();
+                        });
+                        li.appendChild(btn);
+                        paginationEl.insertBefore(li, nextItem);
+                    }
+                };
+
+                const renderPage = function () {
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    pageRows.forEach((row, index) => {
+                        row.style.display = index >= start && index < end ? "" : "none";
+                    });
+                    const visibleStart = totalRows ? start + 1 : 0;
+                    const visibleEnd = totalRows ? Math.min(end, totalRows) : 0;
+                    if (pageSummary) {
+                        pageSummary.textContent = "Exibindo " + visibleStart + " a " + visibleEnd + " de " + totalRows + " registros";
+                    }
+                    if (pageInput) {
+                        pageInput.value = String(currentPage);
+                        pageInput.max = String(totalPages);
+                    }
+                    if (firstBtn) firstBtn.disabled = currentPage <= 1;
+                    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+                    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+                    if (lastBtn) lastBtn.disabled = currentPage >= totalPages;
+                    if (firstItem) firstItem.classList.toggle("disabled", currentPage <= 1);
+                    if (prevItem) prevItem.classList.toggle("disabled", currentPage <= 1);
+                    if (nextItem) nextItem.classList.toggle("disabled", currentPage >= totalPages);
+                    if (lastItem) lastItem.classList.toggle("disabled", currentPage >= totalPages);
+                    renderPageNumbers();
+                };
+
+                if (pagerEl && pageRows.length <= pageSize) {
+                    pagerEl.classList.add("d-none");
+                }
+
+                if (firstBtn) firstBtn.addEventListener("click", function () { currentPage = 1; renderPage(); });
+                if (prevBtn) prevBtn.addEventListener("click", function () { currentPage = Math.max(1, currentPage - 1); renderPage(); });
+                if (nextBtn) nextBtn.addEventListener("click", function () { currentPage = Math.min(totalPages, currentPage + 1); renderPage(); });
+                if (lastBtn) lastBtn.addEventListener("click", function () { currentPage = totalPages; renderPage(); });
+                if (goBtn && pageInput) {
+                    goBtn.addEventListener("click", function () {
+                        const value = parseInt(pageInput.value || "1", 10);
+                        if (Number.isNaN(value)) return;
+                        currentPage = Math.min(totalPages, Math.max(1, value));
+                        renderPage();
+                    });
+                    pageInput.addEventListener("keydown", function (event) {
+                        if (event.key === "Enter") {
+                            event.preventDefault();
+                            goBtn.click();
+                        }
+                    });
+                }
+
+                const openModal = function () {
+                    const $modal = window.jQuery(modalEl);
+                    if ($modal.hasClass("show")) return;
+                    $modal.modal("show");
+                };
+
+                window.jQuery(modalEl).on("shown.bs.modal", function () {
+                    currentPage = 1;
+                    renderPage();
+                });
+
+                renderPage();
+                trigger.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    openModal();
+                });
+            });
+        })();
+    </script>
+{% endblock %}
+

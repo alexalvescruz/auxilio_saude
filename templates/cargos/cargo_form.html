@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_create %}Novo Cargo{% else %}Editar Cargo {{ cargo_obj.descricao|default:object.descricao }}{% endif %} | Estrutura{% endblock %}
+{% block breadcrumbs %}Estrutura / Cargos / {% if is_create %}Novo{% else %}Editar{% endif %}{% endblock %}
+{% block hero_title %}{% if is_create %}Novo Cargo{% else %}Editar Cargo{% endif %}{% endblock %}
+{% block hero_subtitle %}Manutencao institucional de cargos com auditoria automatica e vigência controlada.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <form method="post" id="cargo-form">
+                {% csrf_token %}
+                <div class="card card-primary card-outline management-card">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-edit mr-1"></i>{% if is_create %}Cadastrar cargo{% else %}Atualizar cadastro{% endif %}
+                        </h3>
+                        <div class="card-tools">
+                            <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="{{ form.descricao.id_for_label }}">
+                                {{ form.descricao.label }}{% if form.descricao.field.required %} <span class="text-danger">*</span>{% endif %}
+                            </label>
+                            {{ form.descricao }}
+                            {% if form.descricao.errors %}
+                                <div class="text-danger small mt-1">{{ form.descricao.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group mt-2">
+                            <label for="{{ form.codigo_integracao.id_for_label }}">{{ form.codigo_integracao.label }}</label>
+                            {{ form.codigo_integracao }}
+                            {% if form.codigo_integracao.errors %}
+                                <div class="text-danger small mt-1">{{ form.codigo_integracao.errors|join:", " }}</div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-1">
+                                Campo opcional para identificação do cargo em sistema externo.
+                            </small>
+                        </div>
+
+                        <div class="form-group mt-2">
+                            <label for="{{ form.cargo_pai.id_for_label }}">{{ form.cargo_pai.label }}</label>
+                            {{ form.cargo_pai }}
+                            {% if form.cargo_pai.errors %}
+                                <div class="text-danger small mt-1">{{ form.cargo_pai.errors|join:", " }}</div>
+                            {% endif %}
+                            <small class="text-muted d-block mt-1">
+                                Defina a hierarquia institucional para composição da cadeia de comando.
+                            </small>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-sm-4">
+                                <div class="custom-control custom-switch mb-2">
+                                    {{ form.is_comissionado }}
+                                    <label class="custom-control-label" for="{{ form.is_comissionado.id_for_label }}">
+                                        {{ form.is_comissionado.label }}
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mb-2">
+                                    Desmarcado significa cargo efetivo.
+                                </small>
+                                {% if form.is_comissionado.errors %}
+                                    <div class="text-danger small mt-1">{{ form.is_comissionado.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="custom-control custom-switch mb-2">
+                                    {{ form.is_comando }}
+                                    <label class="custom-control-label" for="{{ form.is_comando.id_for_label }}">
+                                        {{ form.is_comando.label }}
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mb-2">
+                                    Marque apenas para cargos da cadeia hierárquica de comando.
+                                </small>
+                                {% if form.is_comando.errors %}
+                                    <div class="text-danger small mt-1">{{ form.is_comando.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-sm-4">
+                                <div class="custom-control custom-switch mb-2">
+                                    {{ form.ativo }}
+                                    <label class="custom-control-label" for="{{ form.ativo.id_for_label }}">
+                                        {{ form.ativo.label }}
+                                    </label>
+                                </div>
+                                <small class="text-muted d-block mb-2">
+                                    Desmarcado significa cargo inativo/encerrado.
+                                </small>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer d-flex align-items-center flex-wrap">
+                        <small class="text-muted mb-2 mb-md-0">
+                            {% if is_create %}
+                                Novo registro institucional de cargo.
+                            {% else %}
+                                Registro em manutenção: <strong>{{ cargo_obj.descricao|default:object.descricao }}</strong>
+                            {% endif %}
+                        </small>
+                        <div class="ml-auto d-flex align-items-center justify-content-end flex-wrap">
+                            <a class="btn btn-sm btn-light border mr-2" href="{% url 'cargos:cargo-list' %}">
+                                <i class="fas fa-arrow-left mr-1"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-save mr-1"></i>{% if is_create %}Salvar cargo{% else %}Salvar{% endif %}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-summary">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-chart-pie mr-1"></i>Resumo institucional
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2"><strong>Cargos comissionados:</strong> {{ comissionados_count }}</p>
+                    <p class="mb-0"><strong>Cargos efetivos:</strong> {{ efetivos_count }}</p>
+                </div>
+            </div>
+
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-exclamation-circle mr-1"></i>Observações
+                    </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body text-sm">
+                    <p class="mb-2">
+                        A vinculação de funcionários aos cargos é gerenciada exclusivamente no Cadastro Corporativo de Usuários.
+                    </p>
+                    <p class="mb-0">
+                        <strong>Vigência automática:</strong>
+                        data inicial preenchida na criação; data final preenchida ao inativar; data final limpa ao reativar.
+                    </p>
+                </div>
+            </div>
+
+            {% if not is_create %}
+                <div class="card card-outline card-identity-audit">
+                    <div class="card-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-history mr-1"></i>Auditoria atual
+                        </h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                    </div>
+                    <div class="card-body text-sm">
+                        <div class="row">
+                            <div class="col-sm-6 mb-2">
+                                <strong>Criado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.criado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <strong>Criado Em:</strong> {{ cargo_obj.criado_em|date:"d/m/Y H:i"|default:"--" }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-2">
+                                <strong>Alterado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.alterado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-2">
+                                <strong>Alterado Em:</strong> {{ cargo_obj.alterado_em|date:"d/m/Y H:i"|default:"--" }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-6 mb-0">
+                                <strong>Encerrado Por:</strong>
+                                {% include "includes/adminlte/audit_user_display.html" with audit_user=cargo_obj.encerrado_por %}
+                            </div>
+                            <div class="col-sm-6 mb-0">
+                                <strong>Encerrado Em:</strong>
+                                {% if cargo_obj.encerrado_em %}
+                                    {{ cargo_obj.encerrado_em|date:"d/m/Y H:i" }}
+                                {% else %}
+                                    --
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}
+

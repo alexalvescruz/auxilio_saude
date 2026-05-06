@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Sincronização SGP | Usuários{% endblock %}
+{% block breadcrumbs %}Usuários / Sincronização SGP{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuario_list %}
+            <a href="{% url 'usuarios:usuario-list' %}">Usuários</a>
+        {% else %}
+            Usuários
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Sincronização SGP</li>
+{% endblock %}
+{% block hero_title %}Sincronização de Usuários SGP{% endblock %}
+{% block hero_subtitle %}Baixe o Projeto Puma, filtre as unidades SGP e acompanhe inclusões, atualizações e encerramentos da base institucional.{% endblock %}
+
+{% block extra_css %}
+    {{ block.super }}
+    <style>
+        .sgp-sync-file-upload input[type="file"] {
+            display: none;
+        }
+
+        .sgp-sync-summary-row {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            margin: 0 -0.75rem 1.5rem;
+            padding: 0 0.25rem 0.35rem;
+            scrollbar-width: thin;
+        }
+
+        .sgp-sync-summary-col {
+            flex: 0 0 20%;
+            max-width: 20%;
+            min-width: 220px;
+            padding: 0 0.75rem;
+        }
+
+        .sgp-sync-summary-col .small-box {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 1199.98px) {
+            .sgp-sync-summary-col {
+                flex: 0 0 260px;
+                max-width: 260px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+    {% if not puma_enabled %}
+        <div class="alert alert-warning">
+            A automação do portal está cadastrada, mas depende de `USUARIOS_PUMA_AUTOMATION_ENABLED=True` no ambiente.
+        </div>
+    {% endif %}
+
+    <div class="sgp-sync-summary-row">
+        <div class="sgp-sync-summary-col">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>{{ recent_execucoes_count }}</h3>
+                        <p>Execuções recentes</p>
+                    </div>
+                    <div class="icon"><i class="fas fa-history"></i></div>
+                    <div class="small-box-footer">Até {{ recent_execucoes_paginator.per_page }} execuções por página</div>
+            </div>
+        </div>
+        <div class="sgp-sync-summary-col">
+            <div class="small-box bg-primary">
+                <div class="inner">
+                    <h3>{{ schedule_info.horario|time:"H:i" }}</h3>
+                    <p>Horário diário agendado</p>
+                </div>
+                <div class="icon"><i class="fas fa-clock"></i></div>
+                <div class="small-box-footer">
+                    {% if schedule_info.ja_executado_hoje %}Rotina automática já executada hoje{% else %}Aguardando janela diária{% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="sgp-sync-summary-col">
+            <div class="small-box bg-success">
+                <div class="inner">
+                    <h3>{% if latest_execucao %}{{ latest_execucao.usuarios_incluidos }}{% else %}0{% endif %}</h3>
+                    <p>Incluídos na última execução</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-plus"></i></div>
+                <div class="small-box-footer">{% if latest_execucao %}Execução #{{ latest_execucao.pk }}{% else %}Sem execução{% endif %}</div>
+            </div>
+        </div>
+        <div class="sgp-sync-summary-col">
+            <div class="small-box bg-warning">
+                <div class="inner">
+                    <h3>{% if latest_execucao %}{{ latest_execucao.usuarios_atualizados }}{% else %}0{% endif %}</h3>
+                    <p>Atualizados na última execução</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-edit"></i></div>
+                <div class="small-box-footer">{% if latest_execucao %}Execução #{{ latest_execucao.pk }}{% else %}Sem execução{% endif %}</div>
+            </div>
+        </div>
+        <div class="sgp-sync-summary-col">
+            <div class="small-box bg-danger">
+                <div class="inner">
+                    <h3>{% if latest_execucao %}{{ latest_execucao.usuarios_encerrados }}{% else %}0{% endif %}</h3>
+                    <p>Encerrados na última execução</p>
+                </div>
+                <div class="icon"><i class="fas fa-user-slash"></i></div>
+                <div class="small-box-footer">
+                    {% if latest_success_execucao %}Último sucesso em {{ latest_success_execucao.referencia_data|date:"d/m/Y" }}{% else %}Ainda sem sucesso{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 col-lg-7">
+            <div class="card card-primary card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-list mr-1"></i>Execuções recentes</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Origem</th>
+                            <th>Referência</th>
+                            <th>Status</th>
+                            <th>Incluídos</th>
+                            <th>Atualizados</th>
+                            <th>Encerrados</th>
+                            <th>Erros</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for execucao in recent_execucoes %}
+                            <tr>
+                                <td><a href="{% url 'usuarios:sgp-sync-detail' execucao.pk %}">#{{ execucao.pk }}</a></td>
+                                <td>{{ execucao.get_origem_display }}</td>
+                                <td>{{ execucao.referencia_data|date:"d/m/Y" }}</td>
+                                <td>
+                                    <span class="badge {% if execucao.status == 'sucesso' %}badge-success{% elif execucao.status == 'erro' %}badge-danger{% elif execucao.status == 'processando' %}badge-warning{% else %}badge-secondary{% endif %}">
+                                        {{ execucao.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ execucao.usuarios_incluidos }}</td>
+                                <td>{{ execucao.usuarios_atualizados }}</td>
+                                <td>{{ execucao.usuarios_encerrados }}</td>
+                                <td>{{ execucao.erros_encontrados }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="8" class="text-center text-muted py-4">Nenhuma execução registrada.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% with page_obj=recent_execucoes_page_obj paginator=recent_execucoes_paginator is_paginated=recent_execucoes_is_paginated querystring=recent_execucoes_querystring page_param=recent_execucoes_page_param aria_label="Paginação das execuções recentes" always_show_pagination=True %}
+                    {% include "includes/adminlte_pagination.html" %}
+                {% endwith %}
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-random mr-1"></i>Últimas mudanças aplicadas</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Login</th>
+                            <th>Matrícula</th>
+                            <th>Nome</th>
+                            <th>Unidade</th>
+                            <th>Execução</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for item in latest_mudancas_page_obj.object_list %}
+                            <tr>
+                                <td>{{ item.get_tipo_display }}</td>
+                                <td>{{ item.login_ad|default:"--" }}</td>
+                                <td>{{ item.matricula|default:"--" }}</td>
+                                <td>{{ item.nome_completo|default:"--" }}</td>
+                                <td>{{ item.unidade_nome|default:"--" }}</td>
+                                <td><a href="{% url 'usuarios:sgp-sync-detail' item.execucao_id %}">#{{ item.execucao_id }}</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-4">Ainda não há mudanças registradas.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% with page_obj=latest_mudancas_page_obj paginator=latest_mudancas_paginator is_paginated=latest_mudancas_is_paginated querystring=latest_mudancas_querystring page_param=latest_mudancas_page_param aria_label="Paginação das últimas mudanças aplicadas" %}
+                    {% include "includes/adminlte_pagination.html" %}
+                {% endwith %}
+            </div>
+        </div>
+
+        <div class="col-xl-4 col-lg-5">
+            <div class="card card-outline card-identity-guidance">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-bolt mr-1"></i>Ações rápidas</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if can_run_sync %}
+                        <form method="post" action="{% url 'usuarios:sgp-sync-trigger' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-block mb-2">
+                                <i class="fas fa-play mr-1"></i>Executar automação agora
+                            </button>
+                        </form>
+                    {% endif %}
+                    <a href="{% url 'usuarios:usuario-dashboard' %}" class="btn btn-outline-secondary btn-block">
+                        <i class="fas fa-arrow-left mr-1"></i>Voltar ao painel de usuários
+                    </a>
+                </div>
+            </div>
+
+            <div class="card card-outline">
+                <div class="card-header">
+                    <h3 class="card-title mb-0"><i class="fas fa-file-upload mr-1"></i>Processar arquivo manual</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted text-sm">
+                        Use esta ação para subir manualmente um relatório Puma já baixado e reaplicar a sincronização.
+                    </p>
+                    <form method="post" action="{% url 'usuarios:sgp-sync-upload' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="{{ upload_form.referencia_data.id_for_label }}">{{ upload_form.referencia_data.label }}</label>
+                            {{ upload_form.referencia_data }}
+                            {% if upload_form.referencia_data.errors %}
+                                <div class="text-danger small mt-1">{{ upload_form.referencia_data.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label for="{{ upload_form.arquivo.id_for_label }}">{{ upload_form.arquivo.label }}</label>
+                            <div class="sgp-sync-file-upload" data-sgp-sync-file-upload>
+                                {{ upload_form.arquivo }}
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <button type="button" class="btn btn-outline-secondary" data-sgp-sync-file-select>
+                                            Selecionar arquivo
+                                        </button>
+                                    </div>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        data-sgp-sync-file-name
+                                        value="Nenhum arquivo selecionado"
+                                        readonly
+                                    >
+                                </div>
+                                <small class="form-text text-muted mt-2 mb-0" data-sgp-sync-file-list></small>
+                            </div>
+                            <small class="form-text text-muted">{{ upload_form.arquivo.help_text }}</small>
+                            {% if upload_form.arquivo.errors %}
+                                <div class="text-danger small mt-1">{{ upload_form.arquivo.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-block">
+                            <i class="fas fa-upload mr-1"></i>Enviar arquivo e sincronizar
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+    {{ block.super }}
+    <script>
+        (function () {
+            document.querySelectorAll('[data-sgp-sync-file-upload]').forEach(function (wrapper) {
+                if (wrapper.dataset.sgpSyncFileBound === 'true') {
+                    return;
+                }
+                wrapper.dataset.sgpSyncFileBound = 'true';
+
+                const fileInput = wrapper.querySelector('input[type="file"]');
+                const selectButton = wrapper.querySelector('[data-sgp-sync-file-select]');
+                const fileNameField = wrapper.querySelector('[data-sgp-sync-file-name]');
+                const fileListHint = wrapper.querySelector('[data-sgp-sync-file-list]');
+
+                if (!fileInput || !selectButton || !fileNameField) {
+                    return;
+                }
+
+                selectButton.addEventListener('click', function () {
+                    fileInput.click();
+                });
+
+                fileInput.addEventListener('change', function () {
+                    const files = fileInput.files ? Array.from(fileInput.files) : [];
+                    if (!files.length) {
+                        fileNameField.value = 'Nenhum arquivo selecionado';
+                        fileNameField.removeAttribute('title');
+                        if (fileListHint) {
+                            fileListHint.textContent = '';
+                        }
+                        return;
+                    }
+
+                    const fileName = files[0].name;
+                    fileNameField.value = fileName;
+                    fileNameField.setAttribute('title', fileName);
+                    if (fileListHint) {
+                        fileListHint.textContent = fileName;
+                    }
+                });
+            });
+        })();
+    </script>
+{% endblock %}

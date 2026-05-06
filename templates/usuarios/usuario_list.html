@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários | Cadastro{% endblock %}
+{% block breadcrumbs %}Painel / Usuários{% endblock %}
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        {% if nav_permissions.can_view_usuarios_dashboard %}
+            <a href="{% url 'usuarios:usuario-dashboard' %}">Painel</a>
+        {% else %}
+            Painel
+        {% endif %}
+    </li>
+    <li class="breadcrumb-item active">Usuários</li>
+{% endblock %}
+{% block hero_title %}Lista de Usuários{% endblock %}
+{% block hero_subtitle %}Gestão de dados cadastrais, perfil funcional, cargo e unidade administrativa.{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-info"><i class="fas fa-users"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Total</span>
+                    <span class="info-box-number">{{ total_usuarios }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-success"><i class="fas fa-user-check"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Ativos</span>
+                    <span class="info-box-number">{{ active_usuarios }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-danger"><i class="fas fa-user-times"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Inativos</span>
+                    <span class="info-box-number">{{ inactive_usuarios }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="info-box">
+                <span class="info-box-icon bg-warning"><i class="fas fa-user-cog"></i></span>
+                <div class="info-box-content">
+                    <span class="info-box-text">Staff</span>
+                    <span class="info-box-number">{{ staff_usuarios }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-primary card-outline">
+        <div class="card-header border-0 pb-0">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                <h3 class="card-title mb-2 mb-md-0">Usuários cadastrados</h3>
+                <div>
+                    {% if perms.auth.view_user %}
+                        <a class="btn btn-sm btn-outline-primary mr-2 mb-2" href="{% url 'usuarios:usuario-dashboard' %}">
+                            <i class="fas fa-chart-line mr-1"></i>Painel de Usuários
+                        </a>
+                    {% endif %}
+                    <a class="btn btn-sm btn-light border mr-2 mb-2" href="{% url 'acesso:user-list' %}">
+                        <i class="fas fa-user-shield mr-1"></i>Usuários e vínculos
+                    </a>
+                    {% if perms.auth.add_user %}
+                        <a class="btn btn-sm btn-primary mb-2" href="{% url 'usuarios:usuario-create' %}">
+                            <i class="fas fa-plus mr-1"></i>Novo usuário
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <form method="get" class="form-inline list-toolbar usuarios-list-toolbar mb-2">
+                <div class="input-group input-group-sm mr-2 mb-2">
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ q }}"
+                        class="form-control"
+                        placeholder="Buscar usuário, matrícula, AD ou e-mail..."
+                        aria-label="Buscar usuário"
+                    >
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-primary" type="submit">
+                            <i class="fas fa-search mr-1"></i>Buscar
+                        </button>
+                    </div>
+                </div>
+
+                <select name="status" class="form-control form-control-sm js-no-select2 mr-2 mb-2" style="width: 140px;">
+                    <option value="all" {% if status == "all" %}selected{% endif %}>Todos</option>
+                    <option value="active" {% if status == "active" %}selected{% endif %}>Ativos</option>
+                    <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inativos</option>
+                </select>
+
+                <select name="perfil" class="form-control form-control-sm js-no-select2 mr-2 mb-2" style="width: 220px;">
+                    {% for value, label in perfil_options %}
+                        <option value="{{ value }}" {% if perfil == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+
+                <button class="btn btn-sm btn-primary mr-2 mb-2" type="submit">
+                        <i class="fas fa-filter mr-1"></i>Aplicar filtros
+                </button>
+                <a class="btn btn-sm btn-light border mb-2" href="{% url 'usuarios:usuario-list' %}">
+                    <i class="fas fa-eraser mr-1"></i>Limpar filtros
+                </a>
+            </form>
+            <div class="text-muted small mb-2">Resultados filtrados: {{ filtered_usuarios }}</div>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-tool" data-card-widget="collapse" title="Recolher/expandir card" aria-label="Recolher ou expandir card">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                    </div>
+        </div>
+
+        <div class="card-body table-responsive usuarios-cadastro-table-wrap p-0">
+            <table class="table table-hover js-list-row-modal-table" data-row-modal-title="Detalhes do usuário">
+                <thead>
+                <tr>
+                    <th style="width: 56px;">#</th>
+                    <th style="width: 72px;">Foto</th>
+                    <th>Usuário</th>
+                    <th style="width: 140px;">Matrícula</th>
+                    <th style="width: 170px;">AD</th>
+                    <th style="width: 170px;">Cargo</th>
+                    <th style="width: 170px;">Unidade</th>
+                    <th style="width: 120px;">Status</th>
+                    <th style="width: 210px;">Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for usuario in usuarios %}
+                    <tr
+                        class="js-list-row-modal-trigger"
+                        data-detail-url="{% url 'usuarios:usuario-detail' usuario.pk %}"
+                        data-row-modal-payload-url="{{ usuario.row_modal_payload_url }}"
+                        aria-label="Exibir resumo do usuário {{ usuario.username }}"
+                    >
+                        <td class="text-muted">{{ forloop.counter0|add:page_obj.start_index }}</td>
+                        <td>
+                            {% if usuario.perfil.foto_perfil %}
+                                <span class="avatar-hover-preview user-list-avatar">
+                                    <img src="{{ usuario.perfil.foto_perfil.url }}" alt="Foto de {{ usuario.username }}" class="img-circle elevation-2 avatar-hover-preview__thumb user-list-avatar__thumb">
+                                    <span class="avatar-hover-preview__zoom">
+                                        <img src="{{ usuario.perfil.foto_perfil.url }}" alt="Foto ampliada de {{ usuario.username }}">
+                                    </span>
+                                </span>
+                            {% else %}
+                                <span class="img-circle elevation-2 d-inline-flex align-items-center justify-content-center bg-light text-dark user-list-avatar__thumb">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="font-weight-600">{{ usuario.username }}</div>
+                            <small class="text-muted">
+                                {{ usuario.first_name }} {{ usuario.last_name }}{% if usuario.email %} · {{ usuario.email }}{% endif %}
+                            </small>
+                        </td>
+                        <td>{{ usuario.perfil.matricula|default:"--" }}</td>
+                        <td>{{ usuario.perfil.login_ad|default:"--" }}</td>
+                        <td>{{ usuario.vinculo_cargo.cargo.descricao|default:"--" }}</td>
+                        <td>
+                            {% with unidade=usuario.vinculo_unidade.unidade %}
+                                {% if unidade %}
+                                    <span data-toggle="tooltip" title="{{ unidade.descricao|default:'--' }}">
+                                        {{ unidade.sigla|default:unidade.descricao|default:"--" }}
+                                    </span>
+                                {% else %}
+                                    --
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+                        <td>
+                            {% if usuario.is_active %}
+                                <span class="badge badge-success">Ativo</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a
+                                class="btn btn-xs btn-outline-primary mr-1 action-icon-btn"
+                                href="{% url 'usuarios:usuario-detail' usuario.pk %}"
+                                data-toggle="tooltip"
+                                title="Ver detalhes"
+                                aria-label="Ver detalhes"
+                            >
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if perms.auth.change_user %}
+                                <a
+                                    class="btn btn-xs btn-outline-secondary mr-1 action-icon-btn"
+                                    href="{% url 'usuarios:usuario-update' usuario.pk %}"
+                                    data-toggle="tooltip"
+                                    title="Editar usuário"
+                                    aria-label="Editar usuário"
+                                >
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                {% if request.user.pk != usuario.pk %}
+                                    <a
+                                        class="btn btn-xs btn-outline-danger mr-1 action-icon-btn"
+                                        href="{% url 'usuarios:usuario-reset-senha' usuario.pk %}"
+                                        data-toggle="tooltip"
+                                        title="Resetar senha"
+                                        aria-label="Resetar senha"
+                                    >
+                                        <i class="fas fa-key"></i>
+                                    </a>
+                                {% endif %}
+                                <form method="post" action="{% url 'usuarios:usuario-toggle-status' usuario.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    {% if usuario.is_active %}
+                                        <button
+                                            type="submit"
+                                            class="btn btn-xs btn-outline-danger action-icon-btn"
+                                            data-toggle="tooltip"
+                                            title="Inativar usuário"
+                                            aria-label="Inativar usuário"
+                                        >
+                                            <i class="fas fa-ban"></i>
+                                        </button>
+                                    {% else %}
+                                        <button
+                                            type="submit"
+                                            class="btn btn-xs btn-outline-success action-icon-btn"
+                                            data-toggle="tooltip"
+                                            title="Ativar usuário"
+                                            aria-label="Ativar usuário"
+                                        >
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">Nenhum usuário encontrado para os filtros aplicados.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% include "includes/adminlte_pagination.html" %}
+    </div>
+{% endblock %}
+
+{% block extra_css %}
+    <style>
+        .usuarios-cadastro-table-wrap {
+            overflow-y: visible;
+        }
+
+        .usuarios-cadastro-table-wrap .avatar-hover-preview {
+            z-index: 5;
+        }
+
+        .usuarios-cadastro-table-wrap .avatar-hover-preview__zoom {
+            z-index: 1065;
+            pointer-events: none;
+        }
+
+        .usuarios-cadastro-table-wrap .user-list-avatar .avatar-hover-preview__zoom {
+            display: none !important;
+        }
+
+        .user-avatar-floating-preview {
+            display: none;
+            position: fixed;
+            z-index: 3000;
+            width: 11rem;
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d8e1eb;
+            background: #fff;
+            box-shadow: 0 12px 26px rgba(19, 44, 71, 0.24);
+            pointer-events: none;
+        }
+
+        .user-avatar-floating-preview.is-visible {
+            display: block;
+        }
+
+        .user-avatar-floating-preview img {
+            display: block;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            border-radius: 0.35rem;
+        }
+
+        body.dark-mode .user-avatar-floating-preview {
+            background: var(--corp-dark-surface);
+            border-color: var(--corp-dark-border);
+        }
+
+    </style>
+{% endblock %}
+
+{% block extra_js %}
+    <script>
+        (function () {
+            const avatars = document.querySelectorAll(".usuarios-cadastro-table-wrap .user-list-avatar");
+            if (!avatars.length) return;
+
+            const previewEl = document.createElement("div");
+            previewEl.className = "user-avatar-floating-preview";
+            previewEl.setAttribute("aria-hidden", "true");
+
+            const previewImg = document.createElement("img");
+            previewImg.alt = "";
+            previewEl.appendChild(previewImg);
+            document.body.appendChild(previewEl);
+
+            const margin = 10;
+            let activeAnchor = null;
+
+            const positionPreview = function (anchor) {
+                if (!anchor) return;
+                const rect = anchor.getBoundingClientRect();
+                const width = previewEl.offsetWidth || 176;
+                const height = previewEl.offsetHeight || 176;
+                let left = rect.right + margin;
+                let top = rect.top + ((rect.height - height) / 2);
+
+                if (left + width > window.innerWidth - margin) {
+                    left = rect.left - width - margin;
+                }
+                if (left < margin) {
+                    left = margin;
+                }
+                if (top < margin) {
+                    top = margin;
+                }
+                if (top + height > window.innerHeight - margin) {
+                    top = Math.max(margin, window.innerHeight - height - margin);
+                }
+
+                previewEl.style.left = left + "px";
+                previewEl.style.top = top + "px";
+            };
+
+            const showPreview = function (anchor) {
+                const thumb = anchor.querySelector(".avatar-hover-preview__thumb");
+                if (!thumb || !thumb.getAttribute("src")) return;
+                activeAnchor = anchor;
+                previewImg.src = thumb.getAttribute("src");
+                previewImg.alt = thumb.getAttribute("alt") || "Foto ampliada";
+                previewEl.classList.add("is-visible");
+                positionPreview(anchor);
+            };
+
+            const hidePreview = function () {
+                activeAnchor = null;
+                previewEl.classList.remove("is-visible");
+                previewImg.removeAttribute("src");
+            };
+
+            avatars.forEach(function (anchor) {
+                anchor.addEventListener("mouseenter", function () {
+                    showPreview(anchor);
+                });
+                anchor.addEventListener("mouseleave", hidePreview);
+                anchor.addEventListener("focusin", function () {
+                    showPreview(anchor);
+                });
+                anchor.addEventListener("focusout", function () {
+                    window.setTimeout(function () {
+                        if (!anchor.contains(document.activeElement)) {
+                            hidePreview();
+                        }
+                    }, 0);
+                });
+            });
+
+            window.addEventListener("resize", function () {
+                if (activeAnchor) {
+                    positionPreview(activeAnchor);
+                }
+            });
+
+            document.addEventListener("scroll", function () {
+                if (activeAnchor) {
+                    positionPreview(activeAnchor);
+                }
+            }, true);
+        })();
+    </script>
+{% endblock %}
